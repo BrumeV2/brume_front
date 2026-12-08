@@ -1,0 +1,42 @@
+.popup {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  background: #111;
+  color: #fff;
+  box-shadow: 0 16px 64px #0006;
+
+  &::backdrop {
+    background: #0009;
+  }
+}
+
+.popup__contenu {
+  position: relative;
+  padding: 40px 16px 16px;
+}
+
+.popup__fermer {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.popup__gif {
+  display: block;
+  width: min(281px, calc(100vw - 64px), calc((100dvh - 104px) * 281 / 498));
+  height: auto;
+  aspect-ratio: 281 / 498;
+  border: 0;
+}

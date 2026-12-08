@@ -1,0 +1,22 @@
+<dialog
+  #popup
+  class="popup"
+  aria-label="Matis princesse"
+  (click)="surClic($event)"
+  (close)="oublierCurseur()"
+>
+  <div class="popup__contenu">
+    <button class="popup__fermer" type="button" aria-label="Fermer la popup" (click)="fermer()">
+      ×
+    </button>
+    @if (popup.open) {
+      <img
+        class="popup__gif"
+        src="images/gifs/IbkHyqryMIDxaahoU3Eh.gif"
+        width="281"
+        height="498"
+        alt="Matis princesse"
+      />
+    }
+  </div>
+</dialog>
