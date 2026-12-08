@@ -11,6 +11,7 @@ import { ActivatedRouteSnapshot, Data, NavigationEnd, Router, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 
 import { CartDrawer } from './layout/cart-drawer/cart-drawer';
+import { GifPopup } from './layout/gif-popup/gif-popup';
 import { SiteFooter } from './layout/site-footer/site-footer';
 import { SiteHeader } from './layout/site-header/site-header';
 
@@ -39,7 +40,7 @@ function donneesDe(racine: ActivatedRouteSnapshot): Data {
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SiteHeader, SiteFooter, CartDrawer],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, CartDrawer, GifPopup],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
