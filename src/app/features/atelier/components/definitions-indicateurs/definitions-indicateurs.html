@@ -11,6 +11,9 @@
         </dt>
         <dd class="definition__texte">
           {{ ligne.definition }}
+          @if (ligne.reserve; as reserve) {
+            <span class="definition__reserve">{{ reserve }}</span>
+          }
           <span class="definition__maj">
             @if (ligne.actualiseLe; as instant) {
               Actualisé à {{ instant }}.

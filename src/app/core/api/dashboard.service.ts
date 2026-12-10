@@ -71,6 +71,13 @@ export interface Indicateur<T> extends DefinitionIndicateur {
   readonly actualiseA: string | null;
   /** Pourquoi l'indicateur est indisponible. `null` dans les autres cas. */
   readonly motif: string | null;
+  /**
+   * Ce que la mesure ne voit pas, quand la source a une limite connue.
+   *
+   * Affichée avec la valeur **et** avec l'état vide : une liste vide est
+   * justement le moment où un angle mort trompe le plus.
+   */
+  readonly reserve: string | null;
 }
 
 /** Valeur chiffrée d'une tuile, telle que l'écran doit l'écrire. */
@@ -240,6 +247,21 @@ export abstract class DashboardService {
   abstract getDashboard(jours: JoursPeriode): Observable<TableauDeBord>;
 }
 
+/**
+ * Ce que « Stock bas » rate tant qu'il est calculé depuis `GET /products`.
+ *
+ * Le back agrège la disponibilité au produit en gardant le format le mieux
+ * approvisionné (`productAvailability`) : un thé dont le sachet de 50 g est à
+ * 0 mais dont la boîte de 100 g est pleine ressort `IN_STOCK`, donc invisible
+ * ici. Sur les données de test du back, la plupart des formats à réapprovi-
+ * sionner sont dans ce cas.
+ *
+ * La liste par format est demandée au back dans
+ * `docs/BACK-OFFICE-TABLEAU-DE-BORD.md`.
+ */
+export const RESERVE_STOCK_PAR_PRODUIT =
+  "Compté par produit, pas par format : le catalogue annonce un produit en stock dès qu'un seul de ses formats l'est. Un format isolé en rupture n'apparaît pas, et le stock exact n'est pas servi.";
+
 /** Motif commun : la route n'existe pas encore. */
 export const SANS_ROUTE =
   "Aucune route d'agrégat au contrat : le back ne sert pas encore cet indicateur.";
@@ -253,6 +275,7 @@ export function indisponible<T>(definition: DefinitionIndicateur, motif: string)
     precision: null,
     actualiseA: null,
     motif,
+    reserve: null,
   };
 }
 
@@ -260,7 +283,12 @@ export function indisponible<T>(definition: DefinitionIndicateur, motif: string)
 export function mesure<T>(
   definition: DefinitionIndicateur,
   valeur: T,
-  options: { readonly vide: boolean; readonly actualiseA: string; readonly precision?: string },
+  options: {
+    readonly vide: boolean;
+    readonly actualiseA: string;
+    readonly precision?: string;
+    readonly reserve?: string;
+  },
 ): Indicateur<T> {
   return {
     ...definition,
@@ -269,6 +297,9 @@ export function mesure<T>(
     precision: options.vide ? null : (options.precision ?? null),
     actualiseA: options.actualiseA,
     motif: null,
+    // La précision commente la valeur et disparaît avec elle ; la réserve
+    // décrit la mesure, donc elle reste même quand il n'y a rien à montrer.
+    reserve: options.reserve ?? null,
   };
 }
 
@@ -368,6 +399,7 @@ export class DashboardHttpService extends DashboardService {
     return mesure(definition, lignes, {
       vide: lignes.length === 0,
       actualiseA: new Date().toISOString(),
+      reserve: RESERVE_STOCK_PAR_PRODUIT,
     });
   }
 

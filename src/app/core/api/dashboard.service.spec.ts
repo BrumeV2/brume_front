@@ -15,6 +15,7 @@ import {
   DashboardHttpService,
   DashboardService,
   PERIODES,
+  RESERVE_STOCK_PAR_PRODUIT,
   SANS_ROUTE,
   chiffresDe,
   indicateursDe,
@@ -161,6 +162,27 @@ describe('DashboardHttpService', () => {
     expect(tableau.stockBas.actualiseA).not.toBeNull();
   });
 
+  it('porte sa réserve même quand la liste est vide', async () => {
+    const calme = new CatalogueDeTest([[produit('Sencha', 'IN_STOCK')]]);
+    const tableau = await firstValueFrom(service(calme).getDashboard(14));
+
+    // Une liste vide est le moment où l'angle mort trompe le plus : l'équipe
+    // lirait « rien à réapprovisionner » alors qu'un format peut être à 0.
+    expect(tableau.stockBas.etat).toBe('vide');
+    expect(tableau.stockBas.reserve).toBe(RESERVE_STOCK_PAR_PRODUIT);
+  });
+
+  it('ne voit pas un format en rupture sous un produit en stock', async () => {
+    // Le back garde le format le mieux approvisionné : sachet à 0 + boîte
+    // pleine donne `IN_STOCK`. Le produit est donc absent, et c'est la
+    // réserve — pas la liste — qui le dit à l'équipe.
+    const trompeur = new CatalogueDeTest([[produit('Earl Grey', 'IN_STOCK')]]);
+    const tableau = await firstValueFrom(service(trompeur).getDashboard(14));
+
+    expect(tableau.stockBas.valeur).toBeNull();
+    expect(tableau.stockBas.reserve).toContain('par produit, pas par format');
+  });
+
   it('annonce l’indicateur comme indisponible quand le catalogue échoue', async () => {
     const enPanne = new CatalogueDeTest([], true);
     const tableau = await firstValueFrom(service(enPanne).getDashboard(14));
@@ -169,6 +191,8 @@ describe('DashboardHttpService', () => {
     expect(tableau.stockBas.valeur).toBeNull();
     expect(tableau.stockBas.motif).toContain("Le catalogue n'a pas répondu");
     expect(tableau.stockBas.actualiseA).toBeNull();
+    // Rien n'a été mesuré : il n'y a pas de mesure à nuancer.
+    expect(tableau.stockBas.reserve).toBeNull();
   });
 
   it('n’invente aucun chiffre pour les indicateurs sans route', async () => {

@@ -135,16 +135,13 @@
               </tbody>
             </table>
 
-            @if (stockExactInconnu()) {
-              <p class="bloc__note">
-                Le catalogue ne sert que l'état de disponibilité : la colonne « Stock » reste vide
-                tant que le back-office n'a pas sa propre liste de produits.
-              </p>
+            @if (tdb.stockBas.reserve; as reserve) {
+              <p class="bloc__note">{{ reserve }}</p>
             }
           } @else {
             <app-indicateur-etat
               [indicateur]="tdb.stockBas"
-              messageVide="Aucun produit en rupture ni en stock bas."
+              messageVide="Aucun produit dont tous les formats sont bas."
             />
           }
         </section>

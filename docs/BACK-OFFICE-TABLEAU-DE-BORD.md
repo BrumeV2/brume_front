@@ -70,6 +70,27 @@ Un seul indicateur est branché : **Stock bas**, calculé depuis
 `OUT_OF_STOCK`, `UNKNOWN`) mais **pas le stock exact** : la colonne « Stock »
 reste donc vide, et l'écran dit pourquoi.
 
+### L'angle mort : le produit cache ses formats
+
+`availability` est agrégée **au produit** en gardant le format le mieux
+approvisionné (`productAvailability`, brume_back) :
+
+```
+states.includes(IN_STOCK) ? IN_STOCK : states.includes(LOW_STOCK) ? … : OUT_OF_STOCK
+```
+
+Un thé dont le sachet de 50 g est à 0 mais dont la boîte de 100 g est pleine
+ressort donc `IN_STOCK`, et **n'apparaît pas** dans « Stock bas ». Les données
+de test du back tirent chaque format au hasard (~12 % à 0, sinon 1 à 120) sur
+environ trois formats par produit : la très grande majorité des formats à
+réapprovisionner sont invisibles à cet écran.
+
+Tant que la liste par format n'existe pas, l'écran **le dit** — dans la
+définition de l'indicateur, sous le tableau, et surtout dans le message de
+liste vide, qui ne se lit donc jamais « rien à réapprovisionner »
+(`RESERVE_STOCK_PAR_PRODUIT`). C'est le point soulevé en revue de la PR : le
+risque n'est pas d'afficher une liste courte, c'est qu'on la croie complète.
+
 Faute de filtre sur la disponibilité, `DashboardHttpService` lit tout le
 catalogue page par page, comme le fait déjà la recherche par nom. Un seul
 agrégat côté back remplacerait ces appels.
@@ -120,8 +141,14 @@ Points à trancher avec le back, dans l'ordre d'importance :
    coupe, sinon les deux ne tomberont pas sur les mêmes totaux.
 3. **La fraîcheur.** `measuredAt` par indicateur : un agrégat calculé la nuit
    et un stock lu en direct ne se lisent pas de la même façon.
-4. **Le stock exact**, pour la colonne « Stock » — soit sur `GET /products`
-   pour un appel administrateur, soit en implémentant `GET /admin/products`.
+4. **Le stock par format, et son stock exact** — c'est le plus urgent des
+   cinq. Le back-office réapprovisionne des formats, pas des produits : il
+   lui faut une liste de **variantes** sous leur seuil (`productId`,
+   `productName`, `packaging`, `quantity`, `stock`, `availability`), triée
+   par urgence. Soit `GET /admin/products` (déjà au contrat, « stock exact »)
+   en descendant jusqu'aux variantes, soit un `lowStock` dans l'agrégat
+   ci-dessus. Tant qu'elle manque, l'écran ne voit qu'une rupture sur
+   plusieurs dizaines.
 5. **La répartition par univers** (« Thés 71 % · Cafés 22 % · Thés au CBD
    7 % » dans la maquette) attend l'enum de type de produit côté back, comme
    les onglets d'univers du catalogue. Elle n'est pas affichée tant qu'il n'y

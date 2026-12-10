@@ -123,15 +123,6 @@ export class Dashboard {
 
   protected readonly pastilleStock = PASTILLE_STOCK;
 
-  /**
-   * Vrai quand la source donne l'état du stock mais pas sa valeur : la colonne
-   * « Stock » reste vide, et l'écran dit pourquoi plutôt que d'afficher 0.
-   */
-  protected readonly stockExactInconnu = computed(() => {
-    const lignes = this.tableau()?.stockBas.valeur ?? [];
-    return lignes.length > 0 && lignes.every((ligne) => ligne.stock === null);
-  });
-
   constructor() {
     effect(() => this.charger(this.joursChoisis()));
     this.destroyRef.onDestroy(() => {
