@@ -1,0 +1,103 @@
+@if (leaving()) {
+  <p role="status">Redirection en cours…</p>
+} @else if (loading()) {
+  <p role="status">Chargement de ton adresse…</p>
+} @else if (cartStatus()) {
+  <div role="alert" class="adresse-erreur">
+    @switch (cartStatus()) {
+      @case ('changed') {
+        <p>Veuillez confirmer de nouveau votre panier.</p>
+      }
+      @case ('empty') {
+        <p>Ton panier est vide : ajoute un produit pour commander.</p>
+      }
+      @case ('blocked') {
+        <p>Ton panier doit être corrigé avant de commander.</p>
+      }
+    }
+  </div>
+  @if (cartStatus() === 'empty') {
+    <app-ui-button libelle="Voir la boutique" (presse)="router.navigate(['/boutique'])" />
+  } @else {
+    @if (cartStatus() === 'blocked') {
+      <app-ui-button libelle="Vérifier mon panier" (presse)="reviewCart()" />
+    }
+    <app-ui-button
+      [libelle]="
+        cartStatus() === 'changed' ? 'Confirmer de nouveau mon panier' : 'Vérifier de nouveau'
+      "
+      (presse)="load()"
+    />
+  }
+} @else if (next() || suggestion()) {
+  @if (state.saved()?.address; as address) {
+    <div class="adresse-confirmee" tabindex="-1" role="status">
+      <h3 class="titre-carte">
+        {{ suggestion() ? 'Adresse retournée par le serveur' : 'Adresse enregistrée' }}
+      </h3>
+      <p>{{ address.firstName }} {{ address.lastName }}</p>
+      <p>{{ address.line1 }}</p>
+      @if (address.line2) {
+        <p>{{ address.line2 }}</p>
+      }
+      <p>{{ address.postalCode }} {{ address.city }}</p>
+      <p>{{ address.country === 'FR' ? 'France' : address.country }}</p>
+      @if (address.region) {
+        <p>{{ address.region }}</p>
+      }
+    </div>
+    @if (state.saved()?.validationStatus === 'local_only') {
+      <p role="status">
+        Adresse enregistrée après contrôle du format et de la destination. L’existence postale n’a
+        pas pu être vérifiée.
+      </p>
+    }
+    @if (suggestion()) {
+      <p>Le serveur a enregistré une adresse différente. Vérifie-la avant de continuer.</p>
+      <app-ui-button libelle="Utiliser cette adresse" (presse)="accept()" />
+    } @else {
+      <p role="status">
+        Tu peux passer à la suite. Le choix du mode de livraison sera bientôt disponible.
+      </p>
+    }
+    <app-ui-button libelle="Modifier mon adresse" variante="contour" (presse)="edit()" />
+  }
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate [attr.aria-busy]="busy()">
+    <p class="texte-petit">Les champs marqués d’un * sont obligatoires.</p>
+    <p class="texte-petit">
+      Livraison en France continentale, hors Corse et outre-mer. La disponibilité est confirmée lors
+      de l’enregistrement.
+    </p>
+    <div class="adresse-champs">
+      @for (field of fields; track field.key) {
+        <app-ui-field
+          [libelle]="field.label"
+          [control]="form.controls[field.key]"
+          [autocomplete]="'shipping ' + field.autocomplete"
+          [obligatoire]="field.required !== null"
+          [erreur]="fieldError(field.key)"
+        />
+      }
+      <app-ui-static-field
+        libelle="Pays"
+        [valeur]="form.controls.country.value === 'FR' ? 'France' : form.controls.country.value"
+      />
+      @if (fieldError('country'); as message) {
+        <p role="alert" class="adresse-erreur">{{ message }}</p>
+      }
+    </div>
+    @if (error()) {
+      <div role="alert" class="adresse-erreur">{{ message() }}</div>
+      <app-ui-button libelle="Recharger l’adresse" variante="contour" (presse)="load()" />
+    }
+    <app-ui-button
+      type="submit"
+      libelle="Enregistrer et continuer"
+      [fleche]="true"
+      [disabled]="!ready()"
+      [occupe]="busy()"
+      libelleOccupe="Validation de l’adresse…"
+    />
+  </form>
+}
