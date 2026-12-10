@@ -25,6 +25,27 @@
   /* Contour d'un bouton secondaire sur fond encre (« Se déconnecter » du bandeau). */
   --couleur-contour-sombre: rgba(255, 255, 255, 0.5);
 
+  /* ── Back office (page « Back office » de la maquette) ───────
+   * Pastilles d'état et évolution chiffrée. Chaque ton a son fond et sa
+   * couleur de texte, déjà contrastés dans la maquette.
+   */
+  --couleur-hausse: #3f7a4e;
+  --couleur-baisse: #a2412f;
+  --pastille-attente-fond: #f6ead0;
+  --pastille-attente-texte: #9a6a12;
+  --pastille-info-fond: #e1e8f2;
+  --pastille-info-texte: #3f5f86;
+  --pastille-accent-fond: #e4e7da;
+  --pastille-accent-texte: #5f6b48;
+  --pastille-alerte-fond: #f5e0da;
+  --pastille-alerte-texte: #a2412f;
+  --pastille-neutre-fond: #ebe7df;
+  --pastille-neutre-texte: #77716a;
+  /* Barre latérale du back-office. */
+  --atelier-nav-largeur: 232px;
+  --atelier-lien-fond-actif: rgb(255 255 255 / 10%);
+  --atelier-compteur-fond: rgb(255 255 255 / 12%);
+
   /* ── Familles ─────────────────────────────────────────────── */
   --police-titre: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
   --police-texte: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;

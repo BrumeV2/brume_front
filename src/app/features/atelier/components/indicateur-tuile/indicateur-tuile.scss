@@ -1,0 +1,56 @@
+:host {
+  display: block;
+}
+
+.tuile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  height: 100%;
+  padding: 1.125rem;
+  border: 1px solid var(--couleur-filet);
+  border-radius: var(--rayon-carte);
+  background-color: var(--couleur-papier);
+}
+
+.tuile__surtitre {
+  margin: 0;
+  font-size: 0.65625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--couleur-texte-doux);
+}
+
+.tuile__valeur {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--couleur-encre);
+}
+
+/* Même place et même encombrement que la valeur : la tuile ne saute pas
+ * quand un indicateur passe de « mesuré » à « indisponible ». */
+.tuile__absente {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 1.875rem;
+  line-height: 1.1;
+  color: var(--couleur-texte-doux-sombre);
+}
+
+.tuile__precision {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--couleur-texte-doux);
+}
+
+.tuile__precision--hausse {
+  color: var(--couleur-hausse);
+}
+
+.tuile__precision--baisse {
+  color: var(--couleur-baisse);
+}

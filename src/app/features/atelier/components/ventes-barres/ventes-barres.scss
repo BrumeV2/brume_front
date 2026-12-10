@@ -1,0 +1,35 @@
+@use '../../../../../styles/mixins' as m;
+
+.barres {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 170px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barres__jour {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  align-items: flex-end;
+}
+
+.barres__barre {
+  width: 100%;
+  border-radius: 2px;
+  background-color: var(--couleur-filet);
+}
+
+.barres__barre--dernier {
+  background-color: var(--couleur-accent);
+}
+
+/* Le montant de chaque jour reste lisible à la voix et au clavier :
+ * l'infobulle du survol ne suffit pas. */
+.barres__texte {
+  @include m.hors-ecran;
+}

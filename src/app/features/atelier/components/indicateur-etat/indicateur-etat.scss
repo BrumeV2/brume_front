@@ -1,0 +1,26 @@
+.etat {
+  margin: 0;
+  font-size: var(--texte-petit-taille);
+  line-height: var(--texte-petit-interligne);
+  color: var(--couleur-texte-doux);
+}
+
+.etat--indisponible {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+}
+
+.etat__titre {
+  font-weight: 500;
+  color: var(--couleur-encre);
+}
+
+/* La réserve reste lisible même quand la liste est vide : c'est là qu'elle
+   évite de lire « rien à faire » dans un angle mort. */
+.etat__reserve {
+  margin: var(--espace-2) 0 0;
+  font-size: 0.75rem;
+  line-height: var(--texte-petit-interligne);
+  color: var(--couleur-texte-doux-sombre);
+}

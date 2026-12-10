@@ -1,0 +1,142 @@
+@use '../../../../../styles/mixins' as m;
+
+/*
+ * Mobile d'abord : la barre de la maquette est dessinée pour un écran
+ * d'ordinateur, et un back-office se tient devant un clavier. En dessous de la
+ * tablette, elle se replie en un bandeau de liens — les sections, les mentions
+ * « Bientôt » et la signature n'y tiendraient pas sans pousser le tableau de
+ * bord hors de l'écran.
+ */
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-3) var(--espace-4);
+  background-color: var(--couleur-encre);
+  color: var(--couleur-fond);
+}
+
+.nav__marque {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espace-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav__brume {
+  font-family: var(--police-titre);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.nav__atelier {
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--couleur-texte-doux-sombre);
+}
+
+.nav__section,
+.nav__bientot,
+.nav__signature {
+  display: none;
+}
+
+.nav__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__lien {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+  padding: var(--espace-2) 0.625rem;
+  border-radius: var(--rayon-saisie);
+  color: var(--couleur-fond);
+  font-size: var(--bouton-taille);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+a.nav__lien:hover,
+a.nav__lien:focus-visible {
+  background-color: var(--atelier-compteur-fond);
+}
+
+.nav__lien--actif {
+  background-color: var(--atelier-lien-fond-actif);
+}
+
+.nav__lien--inerte {
+  color: var(--couleur-texte-doux-sombre);
+  cursor: default;
+}
+
+.nav__compteur {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background-color: var(--atelier-compteur-fond);
+  font-size: 0.6875rem;
+}
+
+@include m.a-partir-de-tablette {
+  .nav {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 2px;
+    min-height: 100%;
+    padding: var(--espace-6) 0.875rem;
+  }
+
+  .nav__marque {
+    padding: 0 0.625rem var(--espace-3);
+  }
+
+  .nav__section {
+    display: block;
+    margin: 0;
+    padding: 0.875rem 0.625rem 0.375rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--couleur-texte-doux-sombre);
+  }
+
+  .nav__liste {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .nav__lien {
+    justify-content: space-between;
+  }
+
+  .nav__bientot {
+    display: inline;
+    flex: none;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+  }
+
+  .nav__signature {
+    display: block;
+    margin: auto 0 0;
+    padding: var(--espace-6) 0.625rem 0;
+    font-size: 0.75rem;
+    color: var(--couleur-texte-doux-sombre);
+  }
+}

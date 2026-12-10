@@ -1,8 +1,16 @@
-<app-site-header [transparent]="menuTransparent()" />
-<app-cart-drawer />
+@if (enTete()) {
+  <app-site-header [transparent]="menuTransparent()" />
+  <app-cart-drawer />
+}
 <app-gif-popup />
 
-<div #contenu id="contenu" class="contenu" tabindex="-1" [class.sous-le-menu]="!menuTransparent()">
+<div
+  #contenu
+  id="contenu"
+  class="contenu"
+  tabindex="-1"
+  [class.sous-le-menu]="enTete() && !menuTransparent()"
+>
   <router-outlet />
 </div>
 

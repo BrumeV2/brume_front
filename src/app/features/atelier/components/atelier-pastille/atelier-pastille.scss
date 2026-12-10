@@ -1,0 +1,50 @@
+:host {
+  display: inline-flex;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: 0.25rem 0.5625rem;
+  border-radius: var(--rayon-pilule);
+  background-color: var(--fond);
+  color: var(--texte);
+  font-size: var(--texte-aide-taille);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pastille__point {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.pastille--attente {
+  --fond: var(--pastille-attente-fond);
+  --texte: var(--pastille-attente-texte);
+}
+
+.pastille--info {
+  --fond: var(--pastille-info-fond);
+  --texte: var(--pastille-info-texte);
+}
+
+.pastille--accent {
+  --fond: var(--pastille-accent-fond);
+  --texte: var(--pastille-accent-texte);
+}
+
+.pastille--alerte {
+  --fond: var(--pastille-alerte-fond);
+  --texte: var(--pastille-alerte-texte);
+}
+
+.pastille--neutre {
+  --fond: var(--pastille-neutre-fond);
+  --texte: var(--pastille-neutre-texte);
+}

@@ -1,0 +1,42 @@
+<nav class="nav" aria-label="Back-office">
+  <a class="nav__marque" routerLink="/">
+    <span class="nav__brume">Brume</span>
+    <span class="nav__atelier">Atelier</span>
+  </a>
+
+  @for (section of sections; track section.titre) {
+    <p class="nav__section">{{ section.titre }}</p>
+    <ul class="nav__liste">
+      @for (lien of section.liens; track lien.id) {
+        <li>
+          @if (lien.lien; as cible) {
+            <a
+              class="nav__lien"
+              [routerLink]="cible"
+              routerLinkActive="nav__lien--actif"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              <span>{{ lien.libelle }}</span>
+              @if (compteurs()[lien.id]; as compteur) {
+                <span class="nav__compteur">{{ compteur }}</span>
+              }
+            </a>
+          } @else {
+            <span class="nav__lien nav__lien--inerte" title="Écran à venir">
+              <span>{{ lien.libelle }}</span>
+              @if (compteurs()[lien.id]; as compteur) {
+                <span class="nav__compteur">{{ compteur }}</span>
+              } @else {
+                <span class="nav__bientot">Bientôt</span>
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (signature(); as texte) {
+    <p class="nav__signature">Connecté : {{ texte }}</p>
+  }
+</nav>

@@ -58,6 +58,21 @@ Noms de la page « Fondations », préfixés `--couleur-`.
 | `--couleur-erreur-claire`     | `#f2b8b5`                 | Messages d'erreur sur fond encre (contraste suffisant) |
 | `--couleur-contour-sombre`    | `rgba(255, 255, 255, .5)` | Contour d'un bouton secondaire sur fond encre          |
 
+Back-office (page « Back office » de la maquette). Chaque ton de pastille a son fond et sa
+couleur de texte, déjà contrastés dans la maquette.
+
+| Token                                   | Valeur                   | Usage                                 |
+| --------------------------------------- | ------------------------ | ------------------------------------- |
+| `--couleur-hausse` / `--couleur-baisse` | `#3f7a4e` / `#a2412f`    | Évolution chiffrée sous un indicateur |
+| `--pastille-attente-fond` / `-texte`    | `#f6ead0` / `#9a6a12`    | « À préparer », « Bas »               |
+| `--pastille-info-fond` / `-texte`       | `#e1e8f2` / `#3f5f86`    | « TeaOMatic »                         |
+| `--pastille-accent-fond` / `-texte`     | `#e4e7da` / `#5f6b48`    | « Bataille », « En stock »            |
+| `--pastille-alerte-fond` / `-texte`     | `#f5e0da` / `#a2412f`    | « Rupture »                           |
+| `--pastille-neutre-fond` / `-texte`     | `#ebe7df` / `#77716a`    | « Stock inconnu »                     |
+| `--atelier-nav-largeur`                 | `232px`                  | Barre latérale du back-office         |
+| `--atelier-lien-fond-actif`             | `rgb(255 255 255 / 10%)` | Entrée active de la barre latérale    |
+| `--atelier-compteur-fond`               | `rgb(255 255 255 / 12%)` | Compteur d'une entrée, survol         |
+
 ### Typographie
 
 Deux familles, chargées depuis Google Fonts dans `index.html` :

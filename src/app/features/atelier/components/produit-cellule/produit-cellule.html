@@ -1,0 +1,13 @@
+<span class="produit">
+  @if (image(); as source) {
+    <img class="produit__photo" [src]="source" alt="" />
+  } @else {
+    <span class="produit__photo produit__photo--vide" aria-hidden="true"></span>
+  }
+  <span class="produit__texte">
+    <span class="produit__nom">{{ nom() }}</span>
+    @if (detail(); as texte) {
+      <span class="produit__detail">{{ texte }}</span>
+    }
+  </span>
+</span>

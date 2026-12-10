@@ -65,6 +65,12 @@ export const routes: Routes = [
     loadChildren: () => import('./features/account/account.routes').then((m) => m.accountRoutes),
   },
   {
+    // Back-office, réservé au rôle ADMIN (US-079). Chargé à la demande : un
+    // client qui ne vient jamais ici n'en télécharge pas une ligne.
+    path: 'atelier',
+    loadChildren: () => import('./features/atelier/atelier.routes').then((m) => m.atelierRoutes),
+  },
+  {
     path: 'commande',
     loadChildren: () => import('./features/checkout/checkout.routes').then((m) => m.checkoutRoutes),
   },

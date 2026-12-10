@@ -1,0 +1,12 @@
+<ul class="barres">
+  @for (barre of barres(); track barre.jour) {
+    <li class="barres__jour" [title]="barre.libelle">
+      <span
+        class="barres__barre"
+        [class.barres__barre--dernier]="barre.dernier"
+        [style.height.%]="barre.hauteur"
+      ></span>
+      <span class="barres__texte">{{ barre.libelle }}</span>
+    </li>
+  }
+</ul>

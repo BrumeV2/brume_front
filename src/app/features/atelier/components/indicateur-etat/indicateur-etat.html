@@ -1,0 +1,14 @@
+@switch (indicateur().etat) {
+  @case ('vide') {
+    <p class="etat etat--vide">{{ messageVide() }}</p>
+    @if (indicateur().reserve; as reserve) {
+      <p class="etat__reserve">{{ reserve }}</p>
+    }
+  }
+  @case ('indisponible') {
+    <p class="etat etat--indisponible">
+      <span class="etat__titre">Indisponible</span>
+      <span class="etat__motif">{{ indicateur().motif }}</span>
+    </p>
+  }
+}
