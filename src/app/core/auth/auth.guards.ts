@@ -17,3 +17,17 @@ export const guestGuard: CanActivateFn = async () => {
   const router = inject(Router);
   return (await auth.currentUser()) ? router.createUrlTree(['/compte']) : true;
 };
+
+/**
+ * Back-office : rôle ADMIN exigé. Un client connecté est renvoyé vers son
+ * compte plutôt que vers un formulaire que le back refuserait (403).
+ *
+ * Confort seulement : la vraie barrière est le `RolesGuard` du back.
+ */
+export const adminGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const user = await auth.currentUser();
+  if (!user) return router.createUrlTree(['/connexion']);
+  return user.role === 'ADMIN' ? true : router.createUrlTree(['/compte']);
+};

@@ -68,6 +68,10 @@ export const routes: Routes = [
     path: 'commande',
     loadChildren: () => import('./features/checkout/checkout.routes').then((m) => m.checkoutRoutes),
   },
+  {
+    path: 'admin',
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
+  },
   // Toujours en dernier : une route placée après ce joker serait inatteignable.
   {
     path: '**',

@@ -1,0 +1,305 @@
+<p class="surtitre">Back-office · Catalogue</p>
+<h1 class="titre-l">Nouveau produit</h1>
+
+@if (cree(); as produit) {
+  <section class="confirmation" role="status" aria-labelledby="confirmation-titre">
+    <h2 id="confirmation-titre" class="titre-carte">« {{ produit.name }} » est créé.</h2>
+    @if (produit.published) {
+      <p>
+        <strong>Publié</strong> : il est visible dans la boutique, sur sa fiche et dans les filtres.
+      </p>
+    } @else {
+      <p>
+        <strong>Brouillon</strong> : il n’apparaît nulle part dans la boutique tant qu’il n’est pas
+        publié.
+      </p>
+    }
+    <ul class="confirmation__formats">
+      @for (format of produit.formats; track format.id) {
+        <li>
+          {{ format.sku }} · {{ libellesPackaging[format.packaging] }} {{ format.quantity }} g ·
+          {{ format.price | price }} · stock {{ format.stock }}
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      @if (produit.published) {
+        <a class="lien" [routerLink]="['/boutique', produit.id]">Voir la fiche</a>
+      }
+      <app-ui-button libelle="Créer un autre produit" (presse)="recommencer()" />
+    </div>
+  </section>
+} @else {
+  <form class="formulaire" [formGroup]="form" (ngSubmit)="creer()" novalidate>
+    <div #resume class="resume" tabindex="-1">
+      @if (erreur(); as e) {
+        <div role="alert">
+          <p class="resume__titre">Le produit n’a pas été créé.</p>
+          <p>{{ libelleErreur(e) }}</p>
+        </div>
+      } @else if (soumis() && form.invalid) {
+        <p role="alert" class="resume__titre">Certains champs sont à corriger.</p>
+      }
+    </div>
+
+    <fieldset class="bloc">
+      <legend class="bloc__titre">Produit</legend>
+
+      <div class="champ">
+        <label class="champ__libelle" for="nom">Nom <span aria-hidden="true">*</span></label>
+        <input
+          id="nom"
+          class="champ__saisie"
+          formControlName="name"
+          required
+          [attr.aria-invalid]="erreurDe(form.controls.name, 'name') ? 'true' : null"
+          aria-describedby="nom-erreur"
+        />
+        @if (erreurDe(form.controls.name, 'name'); as m) {
+          <p id="nom-erreur" class="champ__erreur">{{ m }}</p>
+        }
+      </div>
+
+      <div class="champ">
+        <label class="champ__libelle" for="description">Description</label>
+        <textarea
+          id="description"
+          class="champ__saisie champ__saisie--long"
+          formControlName="description"
+          rows="4"
+          aria-describedby="description-erreur"
+        ></textarea>
+        @if (erreurDe(form.controls.description, 'description'); as m) {
+          <p id="description-erreur" class="champ__erreur">{{ m }}</p>
+        }
+      </div>
+
+      <div class="ligne">
+        <div class="champ">
+          <label class="champ__libelle" for="origine">Origine</label>
+          <input id="origine" class="champ__saisie" formControlName="origin" />
+          @if (erreurDe(form.controls.origin, 'origin'); as m) {
+            <p class="champ__erreur">{{ m }}</p>
+          }
+        </div>
+        <div class="champ">
+          <label class="champ__libelle" for="type-the">Type de thé</label>
+          <input id="type-the" class="champ__saisie" formControlName="typeTea" placeholder="noir" />
+          @if (erreurDe(form.controls.typeTea, 'typeTea'); as m) {
+            <p class="champ__erreur">{{ m }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="ligne">
+        <div class="champ">
+          <label class="champ__libelle" for="cafeine">
+            Caféine <span aria-hidden="true">*</span>
+          </label>
+          <select id="cafeine" class="champ__saisie" formControlName="howMuchCaffeine" required>
+            <option value="" disabled>Choisir</option>
+            @for (c of cafeines; track c.valeur) {
+              <option [value]="c.valeur">{{ c.libelle }}</option>
+            }
+          </select>
+          @if (erreurDe(form.controls.howMuchCaffeine, 'howMuchCaffeine'); as m) {
+            <p class="champ__erreur">{{ m }}</p>
+          }
+        </div>
+        <div class="champ">
+          <label class="champ__libelle" for="moment">
+            Moment <span aria-hidden="true">*</span>
+          </label>
+          <select id="moment" class="champ__saisie" formControlName="moment" required>
+            <option value="" disabled>Choisir</option>
+            @for (m of moments; track m.valeur) {
+              <option [value]="m.valeur">{{ m.libelle }}</option>
+            }
+          </select>
+          @if (erreurDe(form.controls.moment, 'moment'); as m) {
+            <p class="champ__erreur">{{ m }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="champ">
+        <label class="champ__libelle" for="image">Image</label>
+        <input id="image" type="file" accept="image/*" (change)="choisirImage($event)" />
+        <p class="champ__aide">2 Mo au plus.</p>
+        @if (erreurImage(); as m) {
+          <p class="champ__erreur">{{ m }}</p>
+        }
+        @if (image(); as apercu) {
+          <img class="apercu" [src]="apercu" alt="Aperçu de l’image du produit" />
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="bloc">
+      <legend class="bloc__titre">
+        Ingrédients <span aria-hidden="true">*</span>
+        <span class="bloc__compte"
+          >{{ ingredientsChoisis().length }} / {{ regles.ingredients.max }}</span
+        >
+      </legend>
+
+      @switch (referentiel()) {
+        @case (undefined) {
+          <p class="champ__aide" role="status">Chargement des ingrédients…</p>
+        }
+        @case (null) {
+          <p class="champ__erreur" role="alert">
+            Les ingrédients n’ont pas pu être chargés. Recharge la page.
+          </p>
+        }
+        @default {
+          @if (ingredientsChoisis().length > 0) {
+            <ul class="pastilles" aria-label="Ingrédients choisis">
+              @for (i of ingredientsChoisis(); track i.id) {
+                <li>{{ i.name }}</li>
+              }
+            </ul>
+          }
+          <div class="champ">
+            <label class="champ__libelle" for="filtre-ingredients">Filtrer</label>
+            <input
+              id="filtre-ingredients"
+              class="champ__saisie"
+              type="search"
+              [value]="filtreIngredients()"
+              (input)="filtreIngredients.set($any($event.target).value)"
+            />
+          </div>
+          <ul class="ingredients">
+            @for (i of ingredientsProposes(); track i.id) {
+              <li>
+                <label class="case">
+                  <input
+                    type="checkbox"
+                    [checked]="estChoisi(i.id)"
+                    (change)="basculerIngredient(i)"
+                  />
+                  {{ i.name }}
+                </label>
+              </li>
+            } @empty {
+              <li class="champ__aide">Aucun ingrédient ne correspond.</li>
+            }
+          </ul>
+        }
+      }
+      @if (erreurDe(form.controls.ingredientIds, 'ingredientIds'); as m) {
+        <p class="champ__erreur">
+          {{ m === 'Champ obligatoire.' ? 'Choisis au moins un ingrédient.' : m }}
+        </p>
+      }
+    </fieldset>
+
+    <fieldset class="bloc" formArrayName="formats">
+      <legend class="bloc__titre">Formats de vente <span aria-hidden="true">*</span></legend>
+
+      @for (format of formats.controls; track format; let i = $index) {
+        <fieldset class="format" [formGroupName]="i">
+          <legend class="format__titre">Format {{ i + 1 }}</legend>
+          <div class="ligne">
+            <div class="champ">
+              <label class="champ__libelle" [for]="'sku-' + i">Référence</label>
+              <input
+                class="champ__saisie champ__saisie--reference"
+                [id]="'sku-' + i"
+                formControlName="sku"
+                placeholder="ASB-BAG-100"
+                [attr.aria-invalid]="
+                  erreurDe(format.controls.sku, 'formats.' + i + '.sku') ? 'true' : null
+                "
+              />
+              @if (erreurDe(format.controls.sku, 'formats.' + i + '.sku'); as m) {
+                <p class="champ__erreur">{{ m }}</p>
+              }
+            </div>
+            <div class="champ">
+              <label class="champ__libelle" [for]="'conditionnement-' + i">Conditionnement</label>
+              <select
+                class="champ__saisie"
+                [id]="'conditionnement-' + i"
+                formControlName="packaging"
+              >
+                @for (p of packagings; track p) {
+                  <option [value]="p">{{ libellesPackaging[p] }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="ligne">
+            <div class="champ">
+              <label class="champ__libelle" [for]="'grammage-' + i">Grammage (g)</label>
+              <input
+                class="champ__saisie"
+                [id]="'grammage-' + i"
+                formControlName="quantity"
+                inputmode="numeric"
+              />
+              @if (erreurDe(format.controls.quantity, 'formats.' + i + '.quantity'); as m) {
+                <p class="champ__erreur">{{ m }}</p>
+              }
+            </div>
+            <div class="champ">
+              <label class="champ__libelle" [for]="'prix-' + i">Prix TTC (€)</label>
+              <input
+                class="champ__saisie"
+                [id]="'prix-' + i"
+                formControlName="price"
+                inputmode="decimal"
+              />
+              @if (erreurDe(format.controls.price, 'formats.' + i + '.price'); as m) {
+                <p class="champ__erreur">{{ m }}</p>
+              }
+            </div>
+            <div class="champ">
+              <label class="champ__libelle" [for]="'stock-' + i">Stock initial</label>
+              <input
+                class="champ__saisie"
+                [id]="'stock-' + i"
+                formControlName="stock"
+                inputmode="numeric"
+              />
+              @if (erreurDe(format.controls.stock, 'formats.' + i + '.stock'); as m) {
+                <p class="champ__erreur">{{ m }}</p>
+              }
+            </div>
+          </div>
+          @if (formats.length > regles.formats.min) {
+            <button type="button" class="lien" (click)="retirerFormat(i)">
+              Retirer le format {{ i + 1 }}
+            </button>
+          }
+        </fieldset>
+      }
+      @if (erreurFormats(); as m) {
+        <p class="champ__erreur">{{ m }}</p>
+      }
+      @if (formats.length < regles.formats.max) {
+        <button type="button" class="lien" (click)="ajouterFormat()">Ajouter un format</button>
+      }
+    </fieldset>
+
+    <fieldset class="bloc">
+      <legend class="bloc__titre">Publication</legend>
+      <label class="case">
+        <input type="radio" formControlName="published" [value]="false" />
+        Brouillon : invisible dans la boutique
+      </label>
+      <label class="case">
+        <input type="radio" formControlName="published" [value]="true" />
+        Publié : visible dès la création
+      </label>
+    </fieldset>
+
+    <app-ui-button
+      type="submit"
+      [libelle]="form.controls.published.value ? 'Créer et publier' : 'Créer en brouillon'"
+      [occupe]="envoi()"
+      libelleOccupe="Création…"
+    />
+  </form>
+}
