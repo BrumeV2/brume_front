@@ -1,0 +1,251 @@
+@use '../../../../../styles/mixins' as m;
+
+:host {
+  display: block;
+  max-width: 1144px;
+}
+
+/* ── En-tête ─────────────────────────────────────────────────── */
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  margin-bottom: var(--espace-6);
+}
+
+.entete__jour {
+  margin: 0 0 var(--espace-1);
+  font-size: 0.65625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--couleur-texte-doux);
+}
+
+.entete__titre {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 2.375rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.entete__periode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.selecteur {
+  display: inline-flex;
+  gap: var(--espace-2);
+  flex-wrap: wrap;
+}
+
+.selecteur__choix {
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--couleur-filet);
+  border-radius: var(--rayon-pilule);
+  background-color: var(--couleur-papier);
+  color: var(--couleur-encre);
+  font-family: var(--police-texte);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.selecteur__choix--actif {
+  border-color: var(--couleur-encre);
+  background-color: var(--couleur-encre);
+  color: var(--couleur-fond);
+}
+
+.entete__fenetre {
+  margin: 0;
+  font-size: var(--texte-petit-taille);
+  color: var(--couleur-texte-doux);
+}
+
+.entete__maj {
+  white-space: nowrap;
+}
+
+/* ── États de la page ────────────────────────────────────────── */
+
+.attente,
+.echec {
+  margin: 0;
+  padding: var(--espace-8);
+  border: 1px solid var(--couleur-filet);
+  border-radius: var(--rayon-carte);
+  background-color: var(--couleur-papier);
+  font-size: var(--texte-taille);
+  color: var(--couleur-texte-doux);
+}
+
+.echec__titre {
+  margin: 0 0 var(--espace-2);
+  font-weight: 500;
+  color: var(--couleur-encre);
+}
+
+.echec__detail {
+  margin: 0 0 var(--espace-4);
+}
+
+.echec__action {
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--couleur-encre);
+  border-radius: var(--rayon-pilule);
+  background-color: transparent;
+  font-family: var(--police-texte);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+/* ── Blocs ───────────────────────────────────────────────────── */
+
+.chiffres {
+  display: grid;
+  gap: var(--espace-4);
+  grid-template-columns: 1fr;
+  margin-bottom: var(--espace-4);
+}
+
+.rangee {
+  display: grid;
+  gap: var(--espace-4);
+  grid-template-columns: 1fr;
+  margin-bottom: var(--espace-4);
+}
+
+.bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding: 1.125rem;
+  border: 1px solid var(--couleur-filet);
+  border-radius: var(--rayon-carte);
+  background-color: var(--couleur-papier);
+}
+
+.bloc__entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-4);
+}
+
+.bloc__titre {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.bloc__unite,
+.bloc__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--couleur-texte-doux);
+}
+
+/* ── À faire ─────────────────────────────────────────────────── */
+
+.taches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tache {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-4);
+  padding: var(--espace-2) 0;
+  border-bottom: 1px solid var(--couleur-filet);
+}
+
+.tache__texte {
+  min-width: 0;
+}
+
+.tache__titre {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.tache__detail {
+  margin: 2px 0 0;
+  font-size: 0.6875rem;
+  color: var(--couleur-texte-doux);
+}
+
+/* ── Tableaux ────────────────────────────────────────────────── */
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.tableau th,
+.tableau td {
+  padding: 0.625rem 0.5rem;
+  border-bottom: 1px solid var(--couleur-filet);
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.tableau thead th {
+  padding-block: var(--espace-2);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--couleur-texte-doux);
+}
+
+.tableau__stock {
+  width: 70px;
+}
+
+.tableau__etat {
+  width: 110px;
+}
+
+.tableau__quantite {
+  width: 110px;
+}
+
+/* ── Ordinateur : la grille de la maquette ───────────────────── */
+
+@include m.a-partir-de-tablette {
+  .entete {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .entete__periode {
+    align-items: flex-end;
+  }
+
+  .chiffres {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .rangee {
+    grid-template-columns: minmax(0, 1fr) 420px;
+  }
+
+  .rangee--moities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

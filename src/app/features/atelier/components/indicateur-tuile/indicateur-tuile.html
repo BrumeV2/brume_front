@@ -1,0 +1,18 @@
+<article class="tuile">
+  <p class="tuile__surtitre">{{ surtitre() }}</p>
+
+  @if (valeur(); as texte) {
+    <p class="tuile__valeur">{{ texte }}</p>
+    @if (indicateur().precision; as precision) {
+      <p class="tuile__precision" [class]="'tuile__precision--' + tonPrecision()">
+        {{ precision }}
+      </p>
+    }
+  } @else {
+    <p class="tuile__absente" aria-hidden="true">—</p>
+    <app-indicateur-etat
+      [indicateur]="indicateur()"
+      messageVide="Aucune activité sur cette période."
+    />
+  }
+</article>

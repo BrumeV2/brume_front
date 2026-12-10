@@ -1,0 +1,17 @@
+.etat {
+  margin: 0;
+  font-size: var(--texte-petit-taille);
+  line-height: var(--texte-petit-interligne);
+  color: var(--couleur-texte-doux);
+}
+
+.etat--indisponible {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+}
+
+.etat__titre {
+  font-weight: 500;
+  color: var(--couleur-encre);
+}

@@ -10,6 +10,8 @@ import {
 import { AuthApiService, AuthHttpService } from './core/api/auth-api.service';
 import { AuthMockService } from './core/api/mocks/auth.mock.service';
 import { CartHttpService, CartService } from './core/api/cart.service';
+import { DashboardHttpService, DashboardService } from './core/api/dashboard.service';
+import { DashboardMockService } from './core/api/mocks/dashboard.mock.service';
 import { HomeService } from './core/api/home.service';
 import { CartMockService } from './core/api/mocks/cart.mock.service';
 import { HomeMockService } from './core/api/mocks/home.mock.service';
@@ -66,6 +68,14 @@ export const appConfig: ApplicationConfig = {
     },
     // Pas encore de route au contrat pour la vitrine de l'accueil : simulée dans tous les cas.
     { provide: HomeService, useClass: HomeMockService },
+    // Tableau de bord du back-office : l'API n'a pas de route d'agrégat. La
+    // version simulée montre l'écran entier de la maquette, la version HTTP ne
+    // sert que ce que le catalogue sait répondre et annonce le reste comme
+    // indisponible — jamais zéro (US-079).
+    {
+      provide: DashboardService,
+      useClass: environment.useMocks ? DashboardMockService : DashboardHttpService,
+    },
     {
       provide: SessionService,
       useClass: environment.useMocks ? SessionMockService : SessionHttpService,

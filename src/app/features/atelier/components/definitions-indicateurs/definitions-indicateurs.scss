@@ -1,0 +1,51 @@
+@use '../../../../../styles/mixins' as m;
+
+.definitions {
+  padding: 1.125rem;
+  border: 1px solid var(--couleur-filet);
+  border-radius: var(--rayon-carte);
+  background-color: var(--couleur-papier);
+}
+
+.definitions__titre {
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.definitions__liste {
+  display: grid;
+  gap: var(--espace-4);
+  margin: var(--espace-4) 0 0;
+}
+
+.definition__nom {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.definition__unite {
+  margin-left: var(--espace-2);
+  font-weight: 400;
+  color: var(--couleur-texte-doux);
+}
+
+.definition__texte {
+  margin: 2px 0 0;
+  font-size: var(--texte-petit-taille);
+  line-height: var(--texte-petit-interligne);
+  color: var(--couleur-texte-doux);
+}
+
+.definition__maj {
+  display: block;
+  color: var(--couleur-texte-doux-sombre);
+}
+
+@include m.a-partir-de-tablette {
+  .definitions__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

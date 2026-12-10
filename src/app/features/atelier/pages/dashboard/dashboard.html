@@ -1,0 +1,190 @@
+<header class="entete">
+  <div class="entete__identite">
+    <p class="entete__jour">{{ aujourdhui }}</p>
+    <h1 class="entete__titre">{{ salutation() }}</h1>
+  </div>
+
+  <div class="entete__periode">
+    <div class="selecteur" role="group" aria-label="Période observée">
+      @for (option of periodes; track option) {
+        <button
+          type="button"
+          class="selecteur__choix"
+          [class.selecteur__choix--actif]="option === joursChoisis()"
+          [attr.aria-pressed]="option === joursChoisis()"
+          (click)="choisirPeriode(option)"
+        >
+          {{ option }} jours
+        </button>
+      }
+    </div>
+
+    @if (resumePeriode(); as fenetre) {
+      <p class="entete__fenetre">
+        {{ fenetre }}
+        @if (actualiseA(); as instant) {
+          <span class="entete__maj">· actualisé à {{ instant }}</span>
+        }
+      </p>
+    }
+  </div>
+</header>
+
+@switch (statut()) {
+  @case ('chargement') {
+    <p class="attente" role="status">Chargement des indicateurs…</p>
+  }
+
+  @case ('echec') {
+    <div class="echec" role="alert">
+      <p class="echec__titre">Les indicateurs n'ont pas pu être chargés.</p>
+      <p class="echec__detail">{{ erreur()?.message }}</p>
+      <button type="button" class="echec__action" (click)="relancer()">Réessayer</button>
+    </div>
+  }
+
+  @default {
+    @if (tableau(); as tdb) {
+      <section class="chiffres" aria-label="Indicateurs clés">
+        @for (indicateur of chiffres(); track indicateur.libelle) {
+          <app-indicateur-tuile [indicateur]="indicateur" [periode]="tdb.periode" />
+        }
+      </section>
+
+      <div class="rangee">
+        <section class="bloc bloc--ventes">
+          <header class="bloc__entete">
+            <h2 class="bloc__titre">{{ tdb.ventesParJour.libelle }}</h2>
+            <p class="bloc__unite">en €, TTC</p>
+          </header>
+
+          @if (tdb.ventesParJour.valeur; as points) {
+            <app-ventes-barres [points]="points" />
+          } @else {
+            <app-indicateur-etat
+              [indicateur]="tdb.ventesParJour"
+              messageVide="Aucune vente encaissée sur cette période."
+            />
+          }
+        </section>
+
+        <section class="bloc bloc--taches">
+          <h2 class="bloc__titre">{{ tdb.aFaire.libelle }}</h2>
+
+          @if (tdb.aFaire.valeur; as taches) {
+            <ul class="taches">
+              @for (tache of taches; track tache.id) {
+                <li class="tache">
+                  <div class="tache__texte">
+                    <p class="tache__titre">{{ tache.titre }}</p>
+                    @if (tache.detail; as detail) {
+                      <p class="tache__detail">{{ detail }}</p>
+                    }
+                  </div>
+                  <app-atelier-pastille [libelle]="tache.pastille" [ton]="tache.ton" />
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-indicateur-etat
+              [indicateur]="tdb.aFaire"
+              messageVide="Rien en attente : tout est traité."
+            />
+          }
+        </section>
+      </div>
+
+      <div class="rangee rangee--moities">
+        <section class="bloc">
+          <h2 class="bloc__titre">{{ tdb.stockBas.libelle }}</h2>
+
+          @if (tdb.stockBas.valeur; as lignes) {
+            <table class="tableau">
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col" class="tableau__stock">Stock</th>
+                  <th scope="col" class="tableau__etat">État</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ligne of lignes; track ligne.id) {
+                  <tr>
+                    <th scope="row">
+                      <app-produit-cellule
+                        [nom]="ligne.nom"
+                        [detail]="ligne.detail"
+                        [image]="ligne.image"
+                      />
+                    </th>
+                    <td class="tableau__stock">
+                      @if (ligne.stock !== null) {
+                        {{ ligne.stock }}
+                      } @else {
+                        <span title="Stock exact non servi par l'API">—</span>
+                      }
+                    </td>
+                    <td class="tableau__etat">
+                      <app-atelier-pastille
+                        [libelle]="pastilleStock[ligne.etat].libelle"
+                        [ton]="pastilleStock[ligne.etat].ton"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            @if (stockExactInconnu()) {
+              <p class="bloc__note">
+                Le catalogue ne sert que l'état de disponibilité : la colonne « Stock » reste vide
+                tant que le back-office n'a pas sa propre liste de produits.
+              </p>
+            }
+          } @else {
+            <app-indicateur-etat
+              [indicateur]="tdb.stockBas"
+              messageVide="Aucun produit en rupture ni en stock bas."
+            />
+          }
+        </section>
+
+        <section class="bloc">
+          <h2 class="bloc__titre">{{ tdb.meilleuresVentes.libelle }}</h2>
+
+          @if (tdb.meilleuresVentes.valeur; as lignes) {
+            <table class="tableau">
+              <thead>
+                <tr>
+                  <th scope="col">Produit</th>
+                  <th scope="col" class="tableau__quantite">Ventes {{ tdb.periode.jours }} j</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (ligne of lignes; track ligne.id) {
+                  <tr>
+                    <th scope="row">
+                      <app-produit-cellule
+                        [nom]="ligne.nom"
+                        [detail]="ligne.detail"
+                        [image]="ligne.image"
+                      />
+                    </th>
+                    <td class="tableau__quantite">{{ ligne.quantite }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <app-indicateur-etat
+              [indicateur]="tdb.meilleuresVentes"
+              messageVide="Aucune vente sur cette période."
+            />
+          }
+        </section>
+      </div>
+
+      <app-definitions-indicateurs [indicateurs]="definitions()" />
+    }
+  }
+}

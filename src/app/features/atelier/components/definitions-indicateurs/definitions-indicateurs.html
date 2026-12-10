@@ -1,0 +1,25 @@
+<details class="definitions">
+  <summary class="definitions__titre">Définitions et actualisation</summary>
+  <dl class="definitions__liste">
+    @for (ligne of lignes(); track ligne.libelle) {
+      <div>
+        <dt class="definition__nom">
+          {{ ligne.libelle }}
+          @if (ligne.unite; as unite) {
+            <span class="definition__unite">en {{ unite }}</span>
+          }
+        </dt>
+        <dd class="definition__texte">
+          {{ ligne.definition }}
+          <span class="definition__maj">
+            @if (ligne.actualiseLe; as instant) {
+              Actualisé à {{ instant }}.
+            } @else {
+              Jamais actualisé — {{ ligne.motif }}
+            }
+          </span>
+        </dd>
+      </div>
+    }
+  </dl>
+</details>
