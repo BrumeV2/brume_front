@@ -43,7 +43,7 @@
     </div>
   </dl>
 
-  @if (c.status === 'PENDING_PAYMENT') {
+  @if (c.status === 'PENDING_PAYMENT' && !suiviInterrompu() && !erreur()) {
     <p class="message">
       Nous attendons la confirmation de ton paiement. Cette page se met à jour toute seule.
     </p>

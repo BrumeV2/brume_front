@@ -12,7 +12,8 @@ export const checkoutRoutes: Routes = [
   },
   {
     // Retour de paiement (`/commande/{id}?session_id=…`, docs/API.md du back) et
-    // lien de l'email de confirmation (US-030).
+    // lien de l'email de confirmation (US-030), qui pointe vers
+    // `/compte/commandes/{id}` et arrive ici par redirection (account.routes.ts).
     path: ':id',
     title: 'Ta commande — Brume',
     canActivate: [authGuard],

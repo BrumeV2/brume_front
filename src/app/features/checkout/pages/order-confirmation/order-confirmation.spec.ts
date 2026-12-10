@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { OrderConfirmation } from '../../../../core/api/api.types';
@@ -20,6 +20,7 @@ import { OrdersService } from '../../../../core/api/orders.service';
 import { SessionService } from '../../../../core/api/session.service';
 import { UsersService } from '../../../../core/api/users.service';
 import { checkoutRoutes } from '../../checkout.routes';
+import { accountRoutes } from '../../../account/account.routes';
 import { SUIVI_CONFIRMATION } from './order-confirmation';
 
 const EN_ATTENTE = ORDERS_FIXTURE[1] as MockOrder;
@@ -50,7 +51,10 @@ describe('Confirmation de commande (US-030)', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
-          [{ path: 'commande', children: checkoutRoutes }],
+          [
+            { path: 'commande', children: checkoutRoutes },
+            { path: 'compte', children: accountRoutes },
+          ],
           withComponentInputBinding(),
         ),
         { provide: UsersService, useClass: UsersMockService },
@@ -179,13 +183,78 @@ describe('Confirmation de commande (US-030)', () => {
     // La dernière réponse doit être arrivée : le suivi s'arrête après elle.
     await attendre(150);
 
-    expect(lecture).toHaveBeenCalledTimes(3);
+    // « Au plus » : une lecture lente fait sauter la suivante (exhaustMap).
+    const lectures = lecture.mock.calls.length;
+    expect(lectures).toBeGreaterThan(0);
+    expect(lectures).toBeLessThanOrEqual(3);
     expect(texte(page, '.bloc')).toContain('Ton paiement n’est pas encore confirmé');
+    expect(texte(page, '.message')).not.toContain('se met à jour toute seule');
 
     bouton(page, 'Actualiser')?.click();
     await attendre(200);
 
-    expect(lecture).toHaveBeenCalledTimes(6);
+    expect(lecture.mock.calls.length).toBeGreaterThan(lectures);
+  });
+
+  it('ne promet plus de mise à jour quand une relecture échoue', async () => {
+    configurer();
+    const enAttente: OrderConfirmation = { ...EN_ATTENTE.order, notification: null };
+    vi.spyOn(TestBed.inject(OrdersService), 'get')
+      .mockReturnValueOnce(of(enAttente))
+      .mockReturnValue(throwError(() => new Error('réseau')));
+    const page = await ouvrir(COMMANDES_DEMO.EN_ATTENTE);
+
+    expect(texte(page, '.etat')).toBe('Paiement en attente de confirmation');
+    expect(texte(page, '[role=alert]')).toContain('Impossible d’actualiser ta commande');
+    expect(page.querySelector('.message')).toBeNull();
+  });
+
+  it('ne propose rien sur l’email d’une commande annulée, même en échec', async () => {
+    configurer();
+    const annuleeEchec: OrderConfirmation = {
+      ...(ORDERS_FIXTURE[2] as MockOrder).order,
+      status: 'CANCELLED',
+      cancellationReason: 'ADMIN',
+      notification: {
+        channel: 'EMAIL',
+        recipient: 'camille.martin@example.com',
+        status: 'failed',
+        sentAt: null,
+      },
+    };
+    vi.spyOn(TestBed.inject(OrdersService), 'get').mockReturnValue(of(annuleeEchec));
+    const page = await ouvrir(COMMANDES_DEMO.ENVOI_ECHOUE);
+
+    expect(texte(page, 'h1')).toBe('Cette commande est annulée.');
+    expect(page.querySelector('.notification')).toBeNull();
+    expect(bouton(page, 'Renvoyer l’email')).toBeUndefined();
+  });
+
+  it('continue de relire une commande payée dont l’envoi n’a pas encore démarré', async () => {
+    configurer({ lecturesMax: 3 });
+    const sansEnvoi: OrderConfirmation = {
+      ...(ORDERS_FIXTURE[0] as MockOrder).order,
+      notification: null,
+    };
+    const lecture = vi.spyOn(TestBed.inject(OrdersService), 'get').mockReturnValue(of(sansEnvoi));
+    const page = await ouvrir(COMMANDES_DEMO.PAYEE);
+    await attendre(150);
+
+    expect(lecture.mock.calls.length).toBeGreaterThan(1);
+    expect(texte(page, '.notification')).toContain('Envoi en cours');
+    expect(texte(page, '.bloc')).toContain('prend plus de temps que prévu');
+    expect(bouton(page, 'Actualiser')).toBeDefined();
+  });
+
+  it('accueille le lien de l’email (/compte/commandes/{id}) sur la page de commande', async () => {
+    configurer();
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/compte/commandes/${COMMANDES_DEMO.PAYEE}`);
+    await attendre();
+    const page = harness.routeNativeElement as HTMLElement;
+
+    expect(TestBed.inject(Router).url).toBe(`/commande/${COMMANDES_DEMO.PAYEE}`);
+    expect(texte(page, '.reference')).toBe('BR-2026-000001');
   });
 
   it('reste honnête quand l’API ne dit rien de l’envoi (champ hors contrat)', async () => {

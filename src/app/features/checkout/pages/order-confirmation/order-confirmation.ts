@@ -28,7 +28,6 @@ import {
 
 import { type ApiError, toApiError } from '../../../../core/api/api-error';
 import type {
-  Mail,
   OrderConfirmation,
   OrderNotification,
   OrderStatus,
@@ -64,9 +63,6 @@ const ANNULATIONS: Readonly<Record<string, string>> = {
   ADMIN: 'Notre équipe a annulé cette commande.',
 };
 
-/** États d'envoi qui vont encore changer sans que le client fasse rien. */
-const ENVOIS_EN_COURS: readonly Mail['status'][] = ['pending', 'sending', 'retry'];
-
 /**
  * Ce que l'écran dit de l'email de confirmation.
  *
@@ -79,8 +75,9 @@ export type EtatEnvoi =
 
 function etatEnvoi(commande: OrderConfirmation): EtatEnvoi | null {
   if (commande.status === 'PENDING_PAYMENT') return 'a-venir';
+  // Annulée : on ne parle plus d'un email « commande confirmée », et rien n'est relançable.
+  if (commande.status === 'CANCELLED') return null;
   const notification = commande.notification;
-  if (commande.status === 'CANCELLED' && !notification) return null;
   if (notification === undefined) return 'inconnu';
   if (notification === null) return 'en-cours';
   switch (notification.status) {
@@ -97,13 +94,12 @@ function etatEnvoi(commande: OrderConfirmation): EtatEnvoi | null {
   }
 }
 
-/** Faut-il relire la commande : paiement ou email pas encore tranché. */
+/**
+ * Faut-il relire la commande : paiement ou email pas encore tranché.
+ * Même règle que l'écran : tant qu'il affiche « Envoi en cours », on relit.
+ */
 function aSuivre(commande: OrderConfirmation): boolean {
-  if (commande.status === 'PENDING_PAYMENT') return true;
-  const statut = commande.notification?.status;
-  return (
-    commande.status !== 'CANCELLED' && statut !== undefined && ENVOIS_EN_COURS.includes(statut)
-  );
+  return commande.status === 'PENDING_PAYMENT' || etatEnvoi(commande) === 'en-cours';
 }
 
 const DATE = new Intl.DateTimeFormat('fr-FR', {
@@ -117,7 +113,8 @@ const POURCENTAGE = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 })
 /**
  * Confirmation de commande (US-030).
  *
- * Page de retour du paiement et lien de l'email : elle ne déclenche rien,
+ * Page de retour du paiement et lien de l'email (via `/compte/commandes/{id}`) :
+ * elle ne déclenche rien,
  * elle relit la commande. Son statut ne change que par webhook côté back,
  * donc tant qu'il est `PENDING_PAYMENT` — ou que l'email est encore en file —
  * la page relit à intervalle court, puis rend la main au client.

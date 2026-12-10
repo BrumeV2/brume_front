@@ -59,7 +59,6 @@ export type AddCartItemRequest = components['schemas']['AddCartItemRequest'];
 /** Commande telle que `GET /orders/{id}` la renvoie : données gelées au paiement (US-030). */
 export type Order = components['schemas']['Order'];
 export type OrderStatus = components['schemas']['OrderStatus'];
-export type OrderItem = components['schemas']['OrderItem'];
 /** Envoi d'email suivi par l'API (`/admin/mails`), dont celui de confirmation de commande. */
 export type Mail = components['schemas']['Mail'];
 
