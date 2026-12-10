@@ -1,0 +1,79 @@
+@if (phase() === 'loading') {
+  <p role="status">Recherche des modes de livraison…</p>
+} @else {
+  @if (state.notice(); as notice) {
+    <p role="alert" class="livraison-alerte">{{ notices[notice] }}</p>
+  }
+  @if (error()) {
+    <p role="alert" class="livraison-alerte">{{ message() }}</p>
+  }
+  @if (offers(); as list) {
+    @if (list.length === 0) {
+      <p role="status" class="livraison-vide">
+        Aucun mode de livraison n’est disponible pour cette adresse. Vous pouvez modifier votre
+        adresse de livraison.
+      </p>
+    } @else {
+      <fieldset class="offres" [attr.aria-busy]="phase() !== 'ready'">
+        <legend class="titre-carte">Mode de livraison</legend>
+        @for (offer of list; track offer.id) {
+          @let gone = expired(offer);
+          @let confirming = pending() === offer.id;
+          <label
+            class="offre"
+            [class.est-choisie]="(pending() ?? state.method()?.offer?.id) === offer.id"
+            [class.est-expiree]="gone"
+          >
+            <input
+              type="radio"
+              name="mode-livraison"
+              [value]="offer.id"
+              [checked]="(pending() ?? state.method()?.offer?.id) === offer.id"
+              [disabled]="gone || phase() === 'refreshing'"
+              (change)="select(offer)"
+            />
+            <span class="offre__nom">
+              <strong>{{ offer.carrier }}</strong> · {{ offer.service }}
+            </span>
+            <strong class="offre__prix">{{ offer.amountCents | price }}</strong>
+            @if (offer.estimatedDays !== null) {
+              <span class="offre__delai texte-petit">
+                Livraison estimée en {{ offer.estimatedDays }}
+                {{ offer.estimatedDays > 1 ? 'jours ouvrés' : 'jour ouvré' }}
+              </span>
+            }
+            @if (confirming) {
+              <span class="offre__etat texte-petit" role="status">Confirmation…</span>
+            } @else if (gone) {
+              <span class="offre__etat texte-petit">Offre expirée</span>
+            } @else if (state.method()?.offer?.id === offer.id) {
+              <span class="offre__etat texte-petit">Sélectionnée</span>
+            }
+          </label>
+        }
+      </fieldset>
+      @if (priceChanged()) {
+        <p role="alert" class="livraison-alerte">
+          Le prix de cette offre a changé. Vérifiez le nouveau montant avant de continuer.
+        </p>
+      }
+    }
+  }
+  @if (cartError()) {
+    <app-ui-button libelle="Revoir mon panier" variante="contour" (presse)="cart.openDrawer()" />
+  }
+  <app-ui-button
+    libelle="Actualiser les offres"
+    variante="contour"
+    [disabled]="phase() === 'confirming'"
+    [occupe]="phase() === 'refreshing'"
+    libelleOccupe="Actualisation…"
+    (presse)="load(true)"
+  />
+  <app-ui-button
+    libelle="Continuer vers le paiement"
+    [fleche]="true"
+    [disabled]="phase() !== 'ready' || !state.method()?.offer"
+    (presse)="continue()"
+  />
+}
