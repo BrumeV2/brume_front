@@ -264,10 +264,30 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Catalogue paginé avec filtres combinés et tri (US-016, US-017)
-         * @description ET entre filtres, OU entre valeurs d'un filtre. Prix appliqué à un format existant, pas au seul prix minimum affiché. Tous les formats du produit restent retournés. Tri global via sort (défaut name_asc), stable par nom puis UUID. Les valeurs origin, typeTea et ingredients doivent être présentes dans le catalogue complet.
+         * Catalogue paginé avec recherche, filtres combinés et tri (US-014, US-016, US-017)
+         * @description Seuls les produits publiés sont retournés. Recherche q combinée aux filtres par un ET. ET entre filtres, OU entre valeurs d'un filtre (ingrédients selon ingredientsMatch). Prix appliqué à un format existant, pas au seul prix minimum affiché. Tous les formats du produit restent retournés. Tri global via sort (défaut name_asc), stable par nom puis UUID. Les valeurs origin et typeTea doivent être présentes dans le catalogue publié, les ingredients dans le référentiel.
          */
         get: operations["listProducts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Référentiel des ingrédients et recherche par nom ou synonyme (US-015)
+         * @description Public. Tout le référentiel, y compris les ingrédients présents dans aucun produit publié (productCount = 0), trié par nom puis UUID. Pas de pagination. q : chaque mot (ET) doit figurer, en sous-chaîne, dans le nom ou un synonyme, sans tenir compte de la casse ni des accents. L'UUID retourné s'utilise dans le paramètre ingredients de GET /products.
+         */
+        get: operations["listIngredients"];
         put?: never;
         post?: never;
         delete?: never;
@@ -442,6 +462,37 @@ export interface paths {
         /** Modes de livraison actifs (US-027, US-052) */
         get: operations["listShippingMethods"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/checkout/{contextId}/shipping-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description checkoutContextId retourné par POST /cart/validate pour le client authentifié. */
+                contextId: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * Adresse de livraison du checkout (US-026)
+         * @description Adresse null si aucune saisie. Lecture par le propriétaire, même après expiration ou finalisation.
+         */
+        get: operations["getCheckoutShippingAddress"];
+        /**
+         * Renseigner ou remplacer l'adresse du checkout (US-026)
+         * @description Remplacement complet. Contexte valide, non expiré et non finalisé requis.
+         *     D-003 configurable : France continentale par défaut, hors Corse et outre-mer.
+         *     Shippo test ne vérifie pas les adresses hors US : local_only avec avertissement explicite.
+         *     Le mode backend strict refuse ces adresses (503 ADDRESS_VALIDATION_UNAVAILABLE).
+         *     Toute erreur conserve l'ancienne adresse. Avec bearer valide, les en-têtes CSRF sont facultatifs.
+         */
+        put: operations["putCheckoutShippingAddress"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1017,6 +1068,41 @@ export interface components {
             /** @example 0612345678 */
             phone: string;
         };
+        /** @description Espaces nettoyés ; chaînes vides, contrôles et null refusés. Omettre line2 ou region pour les effacer. Téléphone non requis et non accepté dans cette story. */
+        ShippingAddressInput: {
+            /** @example Élodie */
+            firstName: string;
+            /** @example D'Angelo */
+            lastName: string;
+            /** @example 10 rue de la Paix */
+            line1: string;
+            /** @example Appartement 2 */
+            line2?: string;
+            /** @example 75002 */
+            postalCode: string;
+            /** @example Paris */
+            city: string;
+            /**
+             * @description Code ISO 3166-1 alpha-2 existant
+             * @example FR
+             */
+            country: string;
+            /** @description Obligatoire pour US et CA et AU. */
+            region?: string;
+        };
+        ShippingAddressResponse: {
+            /** Format: uuid */
+            checkoutContextId: string;
+            address: components["schemas"]["ShippingAddressInput"] | null;
+            /**
+             * @description local_only indique des contrôles syntaxiques et géographiques, sans vérification d'existence postale.
+             * @enum {string|null}
+             */
+            validationStatus: "shippo_verified" | "local_only" | null;
+            warnings: "ADDRESS_VALIDATION_UNAVAILABLE"[];
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
         /** @description France métropolitaine continentale, hors Corse et territoires ultramarins. Sans isDefault, la nouvelle adresse n'est pas définie par défaut. */
         AddressInput: {
             firstName: string;
@@ -1150,6 +1236,23 @@ export interface components {
                 total: number;
                 totalPages: number;
             };
+        };
+        IngredientListItem: {
+            /** Format: uuid */
+            id: string;
+            /** @example Anis étoilé */
+            name: string;
+            /** @enum {string} */
+            type: "base" | "dried_ingredient" | "liquid_flavoring" | "essential_oil";
+            /**
+             * @description Synonymes reconnus par les recherches
+             * @example [
+             *       "badiane"
+             *     ]
+             */
+            aliases: string[];
+            /** @description Nombre de produits publiés contenant l'ingrédient. 0 : le filtre renverra une liste vide. */
+            productCount: number;
         };
         CatalogueFilters: {
             ingredients: {
@@ -2928,8 +3031,15 @@ export interface operations {
     listProducts: {
         parameters: {
             query?: {
-                /** @description Identifiants des ingrédients liés au catalogue. Répéter le paramètre pour plusieurs valeurs (OU). */
+                /**
+                 * @description Recherche texte (US-014), valeur unique. Espaces de début et de fin retirés, espaces multiples réduits. Insensible à la casse et aux accents. Chaque mot (ET) doit figurer, en sous-chaîne, dans le nom, l'origine, le type de thé, ou le nom ou un synonyme d'un ingrédient. Pas de tri par pertinence : l'ordre suit sort. Paramètre absent : aucune restriction ; vide ou d'un seul caractère : 400.
+                 * @example thé vert
+                 */
+                q?: string;
+                /** @description Identifiants d'ingrédients du référentiel (GET /ingredients). Répéter le paramètre pour plusieurs valeurs, combinées selon ingredientsMatch. Un ingrédient du référentiel présent dans aucun produit publié donne une liste vide ; un UUID absent du référentiel donne 400 isAllowed. */
                 ingredients?: string[];
+                /** @description Combinaison des ingrédients sélectionnés (US-015) : any = au moins un (OU), all = tous (ET). Valeur unique. Sans effet sans ingredients. */
+                ingredientsMatch?: "any" | "all";
                 /** @description Origines exactes présentes dans le catalogue. Répéter le paramètre pour plusieurs valeurs (OU). */
                 origin?: string[];
                 /** @description Types de thé exacts présents dans le catalogue. Répéter le paramètre pour plusieurs valeurs (OU). */
@@ -2960,6 +3070,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CataloguePage"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            503: components["responses"]["StockUnavailable"];
+        };
+    };
+    listIngredients: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Recherche dans le nom et les synonymes, valeur unique. Espaces de début et de fin retirés, espaces multiples réduits. Paramètre absent : tout le référentiel ; vide ou d'un seul caractère : 400.
+                 * @example badiane
+                 */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ingrédients correspondants. Aucune correspondance : liste vide. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientListItem"][];
                 };
             };
             400: components["responses"]["ValidationError"];
@@ -3228,6 +3366,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShippingMethod"][];
+                };
+            };
+        };
+    };
+    getCheckoutShippingAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description checkoutContextId retourné par POST /cart/validate pour le client authentifié. */
+                contextId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Instantané enregistré, indépendant du profil. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingAddressResponse"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description SERVICE_UNAVAILABLE ou AUTH_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    putCheckoutShippingAddress: {
+        parameters: {
+            query?: never;
+            header: {
+                Origin: string;
+                "X-CSRF-Protection": "1";
+            };
+            path: {
+                /** @description checkoutContextId retourné par POST /cart/validate pour le client authentifié. */
+                contextId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShippingAddressInput"];
+            };
+        };
+        responses: {
+            /** @description Adresse enregistrée. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippingAddressResponse"];
+                };
+            };
+            400: components["responses"]["ValidationError"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            /** @description CHECKOUT_NOT_EDITABLE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description INVALID_ADDRESS ou SHIPPING_ZONE_NOT_SERVED (UNSUPPORTED_DESTINATION). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description ADDRESS_VALIDATION_UNAVAILABLE ou SHIPPING_PROVIDER_UNAVAILABLE ; AUTH_UNAVAILABLE si authentification indisponible. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };

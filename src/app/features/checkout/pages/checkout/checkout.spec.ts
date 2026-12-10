@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Cart, UserProfile } from '../../../../core/api/api.types';
 import { CartService } from '../../../../core/api/cart.service';
+import { ShippingAddressService } from '../../../../core/api/shipping-address.service';
 import { ProductsMockService } from '../../../../core/api/mocks/products.mock.service';
 import { UsersMockService } from '../../../../core/api/mocks/users.mock.service';
 import { ProductsService } from '../../../../core/api/products.service';
@@ -39,6 +40,12 @@ describe('Checkout (US-025)', () => {
           { path: 'connexion', component: Page },
         ]),
         provideCartForTests(),
+        {
+          provide: ShippingAddressService,
+          useValue: {
+            createContext: () => throwError(() => new Error('Backend absent de ce test US-025')),
+          },
+        },
         { provide: UsersService, useClass: users },
         { provide: ProductsService, useClass: ProductsMockService },
       ],

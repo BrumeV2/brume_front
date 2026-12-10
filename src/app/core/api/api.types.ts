@@ -16,6 +16,8 @@ export type Role = components['schemas']['Role'];
 export type UpdateProfileRequest = components['schemas']['UpdateProfileRequest'];
 export type Address = components['schemas']['Address'];
 export type AddressInput = components['schemas']['AddressInput'];
+export type ShippingAddressInput = components['schemas']['ShippingAddressInput'];
+export type ShippingAddressResponse = components['schemas']['ShippingAddressResponse'];
 export type PageMeta = components['schemas']['PageMeta'];
 
 export type Category = components['schemas']['Category'];

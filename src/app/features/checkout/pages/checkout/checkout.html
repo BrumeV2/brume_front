@@ -8,11 +8,37 @@
       <div class="commande">
         <ol class="etapes">
           @for (etape of etapes; track etape.numero) {
-            <li class="etape">
+            <li class="etape" [attr.aria-current]="etapeActive() === etape.numero ? 'step' : null">
               <h2 class="etape__titre">
                 <span class="etape__numero">{{ etape.numero }}</span> {{ etape.titre }}
               </h2>
-              <p class="mention-bientot">Bientôt disponible</p>
+              @if (etape.numero === '01') {
+                <p>
+                  Ton compte est connecté. Renseigne les coordonnées du destinataire dans l’adresse
+                  de livraison.
+                </p>
+                @if (etapeActive() === '01') {
+                  <app-ui-button
+                    libelle="Renseigner mon adresse"
+                    (presse)="etapeActive.set('02')"
+                  />
+                }
+              } @else if (etape.numero === '02') {
+                @if (etapeActive() !== '01') {
+                  <app-shipping-address
+                    [checkout]="checkout()"
+                    (continued)="etapeActive.set('03')"
+                    (editing)="etapeActive.set('02')"
+                  />
+                  <app-ui-button
+                    libelle="Retour aux coordonnées"
+                    variante="contour"
+                    (presse)="etapeActive.set('01')"
+                  />
+                }
+              } @else {
+                <p class="mention-bientot">Bientôt disponible</p>
+              }
             </li>
           }
         </ol>
