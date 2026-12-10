@@ -56,6 +56,13 @@ export type CartWarning = components['schemas']['CartWarning'];
 /** Corps de `POST /cart/items` : une variante et une quantité, jamais un prix. */
 export type AddCartItemRequest = components['schemas']['AddCartItemRequest'];
 
+/** Commande telle que `GET /orders/{id}` la renvoie : données gelées au paiement (US-030). */
+export type Order = components['schemas']['Order'];
+export type OrderStatus = components['schemas']['OrderStatus'];
+export type OrderItem = components['schemas']['OrderItem'];
+/** Envoi d'email suivi par l'API (`/admin/mails`), dont celui de confirmation de commande. */
+export type Mail = components['schemas']['Mail'];
+
 /** Choix de filtres présents dans le catalogue, et bornes de prix (US-016). */
 export type CatalogueFilters = components['schemas']['CatalogueFilters'];
 
@@ -93,6 +100,41 @@ export interface IngredientListItem {
   /** Produits publiés qui le contiennent. 0 : le filtre renverra une liste vide. */
   productCount: number;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * HORS CONTRAT — notification de confirmation de commande (US-030), au
+ * 10/12/2026.
+ *
+ * Le back envoie l'email de confirmation au passage à `PAID` (D-012) : un
+ * seul envoi par commande, sous la clé `order.confirmed:{orderId}`
+ * (`MailService.enqueueOrderConfirmation`). Mais le client n'en voit rien :
+ * `Order` ne dit pas par quel canal il sera prévenu ni si l'envoi a abouti,
+ * et seule la route ADMIN `POST /admin/mails/{id}/retry` sait relancer.
+ *
+ * À faire ajouter au contrat :
+ * - `Order.notification`, ci-dessous, projection client de `Mail` ;
+ * - `POST /orders/{id}/confirmation-email`, qui relance **le même** envoi
+ *   (même `eventKey`, jamais un second) quand il est `failed` ou `retry`,
+ *   et répond `409 MAIL_RETRY_NOT_ALLOWED` sinon, comme la route ADMIN.
+ *
+ * D'ici là, `OrdersHttpService` lit `notification` comme absente.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** Canal par lequel le client est prévenu de sa commande. L'email est le seul prévu. */
+export type NotificationChannel = 'EMAIL';
+
+/** Ce que le client peut savoir de l'envoi qui confirme sa commande. */
+export interface OrderNotification {
+  channel: NotificationChannel;
+  /** Adresse du compte au moment de la commande. */
+  recipient: string;
+  /** Mêmes états que `Mail.status`, que l'API ne renomme pas. */
+  status: Mail['status'];
+  sentAt: string | null;
+}
+
+/** Commande lue par l'écran de confirmation. `notification` absente : l'API ne la renvoie pas. */
+export type OrderConfirmation = Order & { notification?: OrderNotification | null };
 
 /* ─────────────────────────────────────────────────────────────────────────
  * HORS CONTRAT — ce que la maquette du profil montre et que `openapi.yaml`

@@ -1,0 +1,199 @@
+@if (commande(); as c) {
+  <header class="entete">
+    <p class="surtitre">Commande {{ c.number }}</p>
+    <h1 class="titre-l">
+      @switch (c.status) {
+        @case ('PENDING_PAYMENT') {
+          Ta commande est enregistrée.
+        }
+        @case ('CANCELLED') {
+          Cette commande est annulée.
+        }
+        @default {
+          Merci, ta commande est confirmée.
+        }
+      }
+    </h1>
+  </header>
+
+  <dl class="resume">
+    <div>
+      <dt>Référence</dt>
+      <dd class="reference">{{ c.number }}</dd>
+    </div>
+    <div>
+      <dt>État</dt>
+      <!-- Annoncé à chaque changement : la page se met à jour seule. -->
+      <dd
+        role="status"
+        aria-live="polite"
+        class="etat"
+        [class.etat--attente]="c.status === 'PENDING_PAYMENT'"
+      >
+        {{ statut() }}
+      </dd>
+    </div>
+    <div>
+      <dt>Passée le</dt>
+      <dd>{{ date(c.createdAt) }}</dd>
+    </div>
+    <div>
+      <dt>Total TTC</dt>
+      <dd>{{ c.totalCents | price }}</dd>
+    </div>
+  </dl>
+
+  @if (c.status === 'PENDING_PAYMENT') {
+    <p class="message">
+      Nous attendons la confirmation de ton paiement. Cette page se met à jour toute seule.
+    </p>
+  }
+  @if (motifAnnulation(); as motif) {
+    <p class="message">{{ motif }}</p>
+  }
+
+  @if (suiviInterrompu()) {
+    <div class="bloc">
+      <p>
+        {{
+          c.status === 'PENDING_PAYMENT'
+            ? 'Ton paiement n’est pas encore confirmé. Si tu as été débité, il le sera sous peu.'
+            : 'L’envoi de ton email de confirmation prend plus de temps que prévu.'
+        }}
+      </p>
+      <app-ui-button libelle="Actualiser" variante="contour" (presse)="actualiser()" />
+    </div>
+  }
+  @if (erreur(); as e) {
+    <div class="bloc" role="alert">
+      <p>Impossible d’actualiser ta commande : {{ e.message }}</p>
+      <app-ui-button libelle="Réessayer" variante="contour" (presse)="actualiser()" />
+    </div>
+  }
+
+  @if (envoi(); as etat) {
+    <section class="notification" aria-labelledby="notification-titre">
+      <h2 id="notification-titre" class="surtitre">Confirmation par email</h2>
+      @switch (etat) {
+        @case ('a-venir') {
+          <p>Un email de confirmation te sera envoyé dès que le paiement sera confirmé.</p>
+        }
+        @case ('en-cours') {
+          <p>Envoi en cours{{ destinataire() ? ' à ' + destinataire() : '' }}.</p>
+        }
+        @case ('envoye') {
+          <p>
+            Email envoyé à <strong>{{ destinataire() }}</strong
+            >{{ c.notification?.sentAt ? ' le ' + date(c.notification?.sentAt) : '' }}.
+          </p>
+        }
+        @case ('echec') {
+          <p>
+            L’email de confirmation n’a pas pu être envoyé à <strong>{{ destinataire() }}</strong
+            >. Ta commande est bien enregistrée.
+          </p>
+          <app-ui-button
+            libelle="Renvoyer l’email"
+            [occupe]="relance()"
+            libelleOccupe="Envoi…"
+            (presse)="renvoyer()"
+          />
+        }
+        @case ('incertain') {
+          <p>
+            Nous ne savons pas si l’email est parti à <strong>{{ destinataire() }}</strong
+            >. Vérifie ta boîte de réception et tes indésirables avant de nous écrire.
+          </p>
+        }
+        @case ('annule') {
+          <p>L’email de confirmation n’a pas été envoyé. Ta commande reste consultable ici.</p>
+        }
+        @default {
+          <p>Un email de confirmation est envoyé à l’adresse de ton compte.</p>
+        }
+      }
+      @if (erreurRelance(); as e) {
+        <p class="notification__erreur" role="alert">
+          {{
+            e.code === 'MAIL_RETRY_NOT_ALLOWED'
+              ? 'Cet email est déjà reparti : inutile de le renvoyer.'
+              : e.message
+          }}
+        </p>
+      }
+    </section>
+  }
+
+  <details class="detail">
+    <summary class="detail__titre">Voir le détail de la commande</summary>
+
+    <ul class="lignes">
+      @for (ligne of c.items; track ligne.id) {
+        <li class="ligne">
+          <div class="ligne__infos">
+            <p class="ligne__nom">{{ ligne.productName }}</p>
+            <p class="ligne__detail">
+              {{ ligne.variantLabel }} · {{ ligne.unitPriceCents | price }} × {{ ligne.quantity }}
+            </p>
+          </div>
+          <p>{{ ligne.lineTotalCents | price }}</p>
+        </li>
+      }
+    </ul>
+
+    <dl class="montants">
+      <div>
+        <dt>Sous-total</dt>
+        <dd>{{ c.itemsTotalCents | price }}</dd>
+      </div>
+      @if (c.discountCents > 0) {
+        <div>
+          <dt>Remise</dt>
+          <dd>−{{ c.discountCents | price }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Livraison · {{ c.shippingMethod.name }}</dt>
+        <dd>{{ c.shippingCents === 0 ? 'Offerte' : (c.shippingCents | price) }}</dd>
+      </div>
+      <div class="montants__total">
+        <dt>Total TTC</dt>
+        <dd>{{ c.totalCents | price }}</dd>
+      </div>
+      @for (tva of c.vatBreakdown; track tva.rateBps) {
+        <div class="montants__tva">
+          <dt>dont TVA {{ taux(tva.rateBps) }}</dt>
+          <dd>{{ tva.vatCents | price }}</dd>
+        </div>
+      }
+    </dl>
+
+    <div class="adresse">
+      <h3 class="surtitre">Livraison</h3>
+      <address>
+        {{ c.shippingAddress.firstName }} {{ c.shippingAddress.lastName }}<br />
+        {{ c.shippingAddress.line1 }}<br />
+        @if (c.shippingAddress.line2) {
+          {{ c.shippingAddress.line2 }}<br />
+        }
+        {{ c.shippingAddress.postalCode }} {{ c.shippingAddress.city }}
+      </address>
+    </div>
+  </details>
+
+  <app-ui-button libelle="Continuer mes achats" lien="/boutique" [fleche]="true" />
+} @else if (erreur(); as e) {
+  <div class="bloc" role="alert">
+    @if (e.code === 'NOT_FOUND') {
+      <h1 class="titre-l">Commande introuvable.</h1>
+      <p>Elle n’existe pas ou n’est pas rattachée à ton compte.</p>
+      <app-ui-button libelle="Voir la boutique" lien="/boutique" [fleche]="true" />
+    } @else {
+      <h1 class="titre-l">Ta commande n’a pas pu être chargée.</h1>
+      <p>{{ e.message }}</p>
+      <app-ui-button libelle="Réessayer" (presse)="actualiser()" />
+    }
+  </div>
+} @else {
+  <p class="message" role="status">Chargement de ta commande…</p>
+}

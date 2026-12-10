@@ -15,6 +15,8 @@ import { CartMockService } from './core/api/mocks/cart.mock.service';
 import { HomeMockService } from './core/api/mocks/home.mock.service';
 import { IngredientsHttpService, IngredientsService } from './core/api/ingredients.service';
 import { IngredientsMockService } from './core/api/mocks/ingredients.mock.service';
+import { OrdersMockService } from './core/api/mocks/orders.mock.service';
+import { OrdersHttpService, OrdersService } from './core/api/orders.service';
 import { SessionHttpService, SessionService } from './core/api/session.service';
 import { SessionMockService } from './core/api/mocks/session.mock.service';
 import { ProductsHttpService, ProductsService } from './core/api/products.service';
@@ -59,6 +61,11 @@ export const appConfig: ApplicationConfig = {
     {
       provide: IngredientsService,
       useClass: environment.useCatalogMocks ? IngredientsMockService : IngredientsHttpService,
+    },
+    // Pas de module `orders` côté back : simulé tant que le paiement n'est pas livré.
+    {
+      provide: OrdersService,
+      useClass: environment.useOrderMocks ? OrdersMockService : OrdersHttpService,
     },
     {
       provide: CartService,

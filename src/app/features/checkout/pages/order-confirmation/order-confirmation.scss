@@ -1,0 +1,130 @@
+@use '../../../../../styles/mixins' as m;
+
+/* Confirmation de commande : une colonne, comme un reçu. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-6);
+  max-width: calc(40rem + 2 * var(--espace-18));
+  padding: var(--espace-8) var(--espace-5) var(--espace-10);
+
+  @include m.a-partir-de-ordinateur {
+    padding: var(--espace-10) var(--espace-18) var(--espace-18);
+  }
+}
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.resume,
+.montants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  align-self: stretch;
+  margin: 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espace-4);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.resume {
+  padding: var(--espace-6);
+  background-color: var(--couleur-papier);
+}
+
+.reference {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.etat--attente,
+.message {
+  color: var(--couleur-texte-doux);
+}
+
+.bloc,
+.notification {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-3);
+}
+
+.notification {
+  align-self: stretch;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--couleur-filet);
+}
+
+.notification__erreur {
+  color: var(--couleur-texte-doux);
+}
+
+.detail {
+  align-self: stretch;
+  border-top: 1px solid var(--couleur-encre);
+}
+
+.detail__titre {
+  padding-block: var(--espace-4);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lignes {
+  margin: 0 0 var(--espace-4);
+  padding: 0;
+  list-style: none;
+}
+
+.ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  padding-block: var(--espace-3);
+  border-bottom: 1px solid var(--couleur-filet);
+  font-size: var(--texte-petit-taille);
+}
+
+.ligne__nom {
+  font-weight: 500;
+}
+
+.ligne__detail,
+.montants__tva {
+  color: var(--couleur-texte-doux);
+}
+
+.montants {
+  font-size: var(--texte-petit-taille);
+}
+
+.montants__total {
+  padding-top: var(--espace-3);
+  border-top: 1px solid var(--couleur-encre);
+  font-weight: 500;
+}
+
+.adresse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  margin-block: var(--espace-6);
+
+  address {
+    font-style: normal;
+  }
+}

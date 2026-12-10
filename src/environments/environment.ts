@@ -18,6 +18,12 @@ export const environment = {
    * retombe sur les données simulées, le reste ne bouge pas.
    */
   useCatalogMocks: false,
+  /**
+   * Commandes simulées (US-030), en dev comme en préproduction : le back n'a
+   * pas encore de module `orders` (seul le contrat décrit `GET /orders/{id}`).
+   * À passer à `false` à la livraison du parcours de paiement côté back.
+   */
+  useOrderMocks: true,
   production: false,
   /**
    * Préfixe de toutes les requêtes vers l'API. `proxy.conf.json` renvoie `/api`
