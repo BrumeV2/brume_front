@@ -9,8 +9,10 @@ import {
 
 import { AuthApiService, AuthHttpService } from './core/api/auth-api.service';
 import { AuthMockService } from './core/api/mocks/auth.mock.service';
+import { AdminProductsHttpService, AdminProductsService } from './core/api/admin-products.service';
 import { CartHttpService, CartService } from './core/api/cart.service';
 import { HomeService } from './core/api/home.service';
+import { AdminProductsMockService } from './core/api/mocks/admin-products.mock.service';
 import { CartMockService } from './core/api/mocks/cart.mock.service';
 import { HomeMockService } from './core/api/mocks/home.mock.service';
 import { IngredientsHttpService, IngredientsService } from './core/api/ingredients.service';
@@ -59,6 +61,12 @@ export const appConfig: ApplicationConfig = {
     {
       provide: IngredientsService,
       useClass: environment.useCatalogMocks ? IngredientsMockService : IngredientsHttpService,
+    },
+    // US-080 : même bascule que le catalogue, pour que les ingrédients
+    // proposés au formulaire existent là où le produit est créé.
+    {
+      provide: AdminProductsService,
+      useClass: environment.useCatalogMocks ? AdminProductsMockService : AdminProductsHttpService,
     },
     {
       provide: CartService,

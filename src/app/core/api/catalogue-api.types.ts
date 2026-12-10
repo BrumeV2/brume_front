@@ -34,3 +34,63 @@ export type IngredientApi = components['schemas']['CatalogueProductDetail']['ing
 
 /** Une fiche telle que `GET /products/{id}` la renvoie. L'identifiant est un UUID. */
 export type FicheApi = components['schemas']['CatalogueProductDetail'];
+
+/** Conditionnement d'un format : boîte, sachet ou boîte métal. */
+export type PackagingApi = FormatApi['packaging'];
+
+/* ─────────────────────────────────────────────────────────────────────────
+ * ÉCART AU CONTRAT — création de produit (US-080), au 10/12/2026.
+ *
+ * `openapi.yaml` décrit pour `POST /admin/products` le modèle cible
+ * (`CreateProductRequest` : catégories, `type`, `vatRateBps`, variantes avec
+ * `label`, `slug`). Le back implémente le modèle actuel, formats et
+ * `typeTea` : voir `docs/PRODUCT-CREATION.md` de brume_back, qui documente
+ * l'écart. Ces formes recopient `CreateProductDto` et `AdminProductDto`, à
+ * remplacer par des alias quand le contrat les décrira.
+ * ───────────────────────────────────────────────────────────────────────── */
+
+/** Un format à créer. `sku` : unique dans tout le catalogue. */
+export interface CreateFormatApi {
+  sku: string;
+  packaging: PackagingApi;
+  /** Grammage, en grammes. */
+  quantity: number;
+  /** Prix TTC, en centimes. */
+  price: number;
+  stock?: number;
+}
+
+/** Corps de `POST /admin/products`. Aucun champ en plus : le back les refuse. */
+export interface CreateProductApi {
+  name: string;
+  description?: string | null;
+  origin?: string | null;
+  typeTea?: string | null;
+  /** Image en data URI base64. */
+  image?: string | null;
+  howMuchCaffeine: CaffeineApi;
+  moment: MomentApi;
+  /** `false` par défaut : brouillon, absent de toutes les routes publiques. */
+  published?: boolean;
+  ingredientIds: string[];
+  formats: CreateFormatApi[];
+}
+
+/** Produit tel que le back-office le lit : brouillon compris, stock exact. */
+export interface AdminProductApi {
+  id: string;
+  name: string;
+  description: string | null;
+  origin: string | null;
+  typeTea: string | null;
+  image: string | null;
+  howMuchCaffeine: CaffeineApi;
+  moment: MomentApi;
+  published: boolean;
+  version: number;
+  ingredients: { id: string; name: string; type: IngredientApi['type'] }[];
+  formats: (Required<CreateFormatApi> & { id: string })[];
+  createdById: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
