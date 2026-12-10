@@ -1,0 +1,33 @@
+@use '../../../../../styles/mixins' as m;
+
+.atelier {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--couleur-fond);
+}
+
+.atelier__nav {
+  display: block;
+}
+
+.atelier__contenu {
+  flex: 1;
+  min-width: 0;
+  padding: var(--espace-6) var(--espace-4) var(--espace-10);
+}
+
+@include m.a-partir-de-tablette {
+  .atelier {
+    flex-direction: row;
+  }
+
+  .atelier__nav {
+    width: var(--atelier-nav-largeur);
+    flex: none;
+  }
+
+  .atelier__contenu {
+    padding: 1.75rem var(--espace-8) var(--espace-10);
+  }
+}

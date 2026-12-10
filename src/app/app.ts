@@ -19,10 +19,13 @@ import { SiteHeader } from './layout/site-header/site-header';
  * Données de route lues par le cadre commun :
  * - `menu: 'transparent'` : la page commence par une photo ou un bandeau sombre,
  *   le menu se pose dessus au lieu de la décaler ;
- * - `piedDePage: false` : écran plein (connexion, inscription), sans pied de page.
+ * - `piedDePage: false` : écran plein (connexion, inscription), sans pied de page ;
+ * - `enTete: false` : la page apporte sa propre navigation (back-office), le
+ *   menu de la boutique n'a rien à y faire.
  */
 export interface DonneesCadre {
   readonly menu?: 'transparent';
+  readonly enTete?: boolean;
   readonly piedDePage?: boolean;
 }
 
@@ -66,6 +69,7 @@ export class App {
     { initialValue: {} as DonneesCadre },
   );
 
+  protected readonly enTete = computed(() => this.donnees().enTete !== false);
   protected readonly menuTransparent = computed(() => this.donnees().menu === 'transparent');
   protected readonly piedDePage = computed(() => this.donnees().piedDePage !== false);
 }
