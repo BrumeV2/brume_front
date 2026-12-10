@@ -1,0 +1,27 @@
+:host,
+form,
+.adresse-confirmee {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+  min-width: 0;
+}
+.adresse-champs {
+  display: grid;
+  gap: var(--espace-4);
+  min-width: 0;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    app-ui-field:nth-child(3),
+    app-ui-field:nth-child(4),
+    app-ui-field:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+.adresse-erreur {
+  color: var(--couleur-erreur);
+}
+.adresse-confirmee {
+  overflow-wrap: anywhere;
+}
