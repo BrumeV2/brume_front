@@ -1,9 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  input,
+  untracked,
+} from '@angular/core';
 
 import { CartStore } from '../../../../core/state/cart.store';
+import { ShippingAddressStore } from '../../../../core/state/shipping-address.store';
 import { PricePipe } from '../../../../shared/pipes/price-pipe';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { ShippingAddress } from '../shipping-address/shipping-address';
+import { ShippingMethod } from '../shipping-method/shipping-method';
 
 /** Les trois étapes de la maquette « Commande ». */
 const ETAPES = [
@@ -21,14 +32,14 @@ const ETAPES = [
  * modifié pendant que la page est ouverte (depuis le tiroir) repasse aussi par
  * une confirmation.
  *
- * L'adresse de livraison (US-026) est enregistrée dans le contexte backend.
- * Les modes de livraison et le paiement restent annoncés. Le récapitulatif ne montre ni frais de
- * port ni total TTC, que seul `POST /checkout/quote` saura donner.
+ * L'adresse de livraison (US-026) puis le mode de livraison (US-027) sont enregistrés dans le
+ * contexte backend. Frais de port et total TTC viennent de la sélection confirmée par le serveur ;
+ * le paiement reste annoncé.
  */
 @Component({
   selector: 'app-checkout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PricePipe, UiButton, ShippingAddress],
+  imports: [PricePipe, UiButton, ShippingAddress, ShippingMethod],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
 })
@@ -38,6 +49,8 @@ export class Checkout {
   protected readonly etapes = ETAPES;
   protected readonly verification = signal(true);
   protected readonly etapeActive = signal('02');
+  protected readonly livraison = inject(ShippingAddressStore);
+  protected readonly adresseValidee = signal(false);
 
   protected readonly validation = this.panier.validation;
 
@@ -48,6 +61,15 @@ export class Checkout {
   });
 
   constructor() {
+    // Panier modifié : l'ancien tarif sort du total et l'étape 02 est à refaire.
+    effect(() => {
+      if (this.validation()?.status === 'valid') return;
+      untracked(() => {
+        this.livraison.invalidateMethod('cart');
+        this.adresseValidee.set(false);
+        this.etapeActive.set('02');
+      });
+    });
     void this.confirmer();
   }
 

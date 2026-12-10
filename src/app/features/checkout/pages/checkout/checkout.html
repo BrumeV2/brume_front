@@ -27,9 +27,12 @@
                 @if (etapeActive() !== '01') {
                   <app-shipping-address
                     [checkout]="checkout()"
-                    (continued)="etapeActive.set('03')"
-                    (editing)="etapeActive.set('02')"
+                    (continued)="adresseValidee.set(true)"
+                    (editing)="adresseValidee.set(false); etapeActive.set('02')"
                   />
+                  @if (adresseValidee() && checkout(); as id) {
+                    <app-shipping-method [checkout]="id" (continued)="etapeActive.set('03')" />
+                  }
                   <app-ui-button
                     libelle="Retour aux coordonnées"
                     variante="contour"
@@ -62,17 +65,22 @@
             }
           </ul>
           <dl class="recap__montants">
+            @let confirme = livraison.method()?.offer ? livraison.method() : null;
             <div>
               <dt>Sous-total</dt>
-              <dd>{{ panier.itemsTotalCents() | price }}</dd>
+              <dd>{{ confirme?.itemsTotalCents ?? panier.itemsTotalCents() | price }}</dd>
             </div>
             <div>
               <dt>Livraison</dt>
-              <dd>À choisir à l’étape 02</dd>
+              <dd>{{ confirme ? (confirme.shippingCents | price) : 'À sélectionner' }}</dd>
             </div>
             <div class="recap__total">
               <dt>Total TTC</dt>
-              <dd>Connu après le choix de la livraison</dd>
+              <dd>
+                {{
+                  confirme ? (confirme.totalCents | price) : 'Connu après le choix de la livraison'
+                }}
+              </dd>
             </div>
           </dl>
         </aside>

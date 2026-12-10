@@ -327,10 +327,10 @@ describe('Adresse de livraison US-026 — composant et vraie couche HTTP', () =>
     http.expectOne(URL).flush(response({ ...ADDRESS, line1: '12 rue de la Paix' }));
     await stable();
     expect(page().textContent).toContain('adresse différente');
-    expect(page().textContent).not.toContain('Tu peux passer à la suite');
+    expect(page().textContent).toContain('Utiliser cette adresse');
     page().querySelector<HTMLButtonElement>('button')!.click();
     await stable();
-    expect(page().textContent).toContain('Tu peux passer à la suite');
+    expect(page().textContent).not.toContain('Utiliser cette adresse');
   });
 
   it.each([null, {}, { valid: true, status: 'valid', checkoutContextId: 'invalid' }])(

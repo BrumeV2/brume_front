@@ -55,10 +55,6 @@
     @if (suggestion()) {
       <p>Le serveur a enregistré une adresse différente. Vérifie-la avant de continuer.</p>
       <app-ui-button libelle="Utiliser cette adresse" (presse)="accept()" />
-    } @else {
-      <p role="status">
-        Tu peux passer à la suite. Le choix du mode de livraison sera bientôt disponible.
-      </p>
     }
     <app-ui-button libelle="Modifier mon adresse" variante="contour" (presse)="edit()" />
   }
