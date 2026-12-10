@@ -19,4 +19,10 @@ export const accountRoutes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./pages/profile/profile').then((m) => m.Profile),
   },
+  {
+    // Lien « Voir ma commande » de l'email de confirmation (templates.ts du back) :
+    // la page de commande vit sous `/commande/{id}` (US-030).
+    path: 'commandes/:id',
+    redirectTo: '/commande/:id',
+  },
 ];

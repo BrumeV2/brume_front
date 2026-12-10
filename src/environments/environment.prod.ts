@@ -5,6 +5,12 @@
 export const environment = {
   /** Catalogue US-014 simulé indépendamment des autres ressources. */
   useCatalogMocks: true,
+  /**
+   * Commandes simulées (US-030), en dev comme en préproduction : le back n'a
+   * pas encore de module `orders` (seul le contrat décrit `GET /orders/{id}`).
+   * À passer à `false` à la livraison du parcours de paiement côté back.
+   */
+  useOrderMocks: true,
   production: true,
   /**
    * API servie par Caddy sur la VM (voir brume_infra). URL absolue : l'API vit

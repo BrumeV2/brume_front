@@ -9,6 +9,8 @@ import { appConfig } from './app.config';
 import { PRODUCTS_MOCK_OPTIONS, ProductsMockService } from './core/api/mocks/products.mock.service';
 import { ProductsHttpService, ProductsService } from './core/api/products.service';
 import { IngredientsHttpService, IngredientsService } from './core/api/ingredients.service';
+import { OrdersMockService } from './core/api/mocks/orders.mock.service';
+import { OrdersService } from './core/api/orders.service';
 
 describe('Catalogue : configuration applicative', () => {
   /**
@@ -34,6 +36,16 @@ describe('Catalogue : configuration applicative', () => {
     });
 
     expect(TestBed.inject(IngredientsService)).toBeInstanceOf(IngredientsHttpService);
+  });
+
+  // US-030 : pas de module `orders` côté back, la confirmation reste démontrable.
+  it('simule les commandes en dev comme en préproduction, faute de module back', () => {
+    TestBed.configureTestingModule({
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+
+    expect(TestBed.inject(OrdersService)).toBeInstanceOf(OrdersMockService);
+    expect(production.useOrderMocks).toBe(true);
   });
 
   /**
